@@ -1,0 +1,53 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "taapr/sticky-steps",
+    "title": "Sticky Steps",
+    "category": "design",
+    "icon": "index-card",
+    "description": "Sticky steps with an elastic indicator and text that appears line by line.",
+    "attributes": {
+        "label": {
+            "type": "string",
+            "default": "Steps"
+        },
+        "reveal": {
+            "type": "string",
+            "default": "lines",
+            "enum": [
+                "lines",
+                "words",
+                "chars"
+            ]
+        },
+        "subtitle": {
+            "type": "string",
+            "default": ""
+        },
+        "textLarge": {
+            "type": "string",
+            "default": ""
+        },
+        "steps": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": [
+                {
+                    "title": "Step 1",
+                    "text": "Write the content of the first step here."
+                },
+                {
+                    "title": "Step 2",
+                    "text": "Write the content of the second step here."
+                }
+            ]
+        }
+    },
+    "supports": {
+        "html": false
+    },
+    "editorScript": "file:./editor.js",
+    "render": "file:./render.php"
+}

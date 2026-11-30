@@ -1,0 +1,127 @@
+/*
+ * Bloque "Image Duo" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño de escritorio (lienzo de 1686 px de ancho), escaladas con vw.
+ * Solo había diseño de escritorio: tablet usa las mismas proporciones y móvil una columna (propuesta).
+ *   - fondo rgb(242, 239, 238), texto #373737, captions en gris claro
+ *   - dos fotos verticales iguales (≈ 0.817 = 49:60), 33.4vw de ancho cada una
+ *   - 9vw de margen a cada lado, 15.2vw entre columnas, 6.4vw arriba y ≈ 5.3vw bajo los captions
+ *   - caption a ≈ 1vw de su foto, alineado con el borde de la foto y del ancho de la foto (2 líneas)
+ *
+ *   div.image-duo
+ *     figure.image-duo__item                                  (x2)
+ *       div.image-duo__media > img.image-duo__image
+ *       figcaption.image-duo__caption
+ */
+
+/* ---------- Móvil (base): una columna ---------- */
+
+.image-duo {
+  --image-duo-font: "Jost", "Helvetica Neue", Arial, sans-serif;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 10vw;
+  /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+  margin: 0;
+  padding: 10vw 4vw 8vw;
+  background-color: rgb(242 239 238);
+  color: #373737;
+}
+
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.image-duo .image-duo__item {
+  min-width: 0;
+  margin: 0;
+}
+
+/* La foto llena la caja y se recorta con object-fit: cover */
+.image-duo .image-duo__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 49 / 60;
+  overflow: hidden;
+  background: #d9d3cf; /* color mientras carga la imagen */
+}
+
+.image-duo .image-duo__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* Caption / crédito */
+.image-duo .image-duo__caption {
+  margin: 12px 0 0;
+  padding: 0;
+  font-family: var(--image-duo-font);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  text-align: left;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.image-duo .image-duo__caption a {
+  color: inherit;
+}
+
+/* ---------- Tablet (768px en adelante): dos columnas ---------- */
+
+@media (min-width: 768px) {
+  .image-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 15.2vw;
+    row-gap: 0;
+    align-items: start;
+    padding: 6.4vw 9vw 5.3vw;
+  }
+
+  .image-duo .image-duo__caption {
+    margin-top: 1vw;
+    font-size: clamp(10px, 0.9vw, 14px);
+  }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+  .image-duo .image-duo__caption {
+    font-size: clamp(11px, 0.74vw, 15px);
+  }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .image-duo [data-rich-text-placeholder] {
+  opacity: 0.5;
+}
+
+.editor-styles-wrapper .image-duo .image-duo__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .image-duo .image-duo__actions {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .image-duo .image-duo__media:hover .image-duo__actions,
+.editor-styles-wrapper .image-duo .image-duo__actions:focus-within {
+  opacity: 1;
+}

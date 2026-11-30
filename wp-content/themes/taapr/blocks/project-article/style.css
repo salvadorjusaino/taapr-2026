@@ -1,0 +1,278 @@
+/*
+ * Bloque "Project Article" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas de los tres diseños (escritorio 759 px, tablet 541 px, móvil 170 px), escaladas con vw:
+ *   - fondo rgb(242, 239, 238), títulos #373737, texto ligero, captions en gris claro
+ *   - MÓVIL: una columna (subtítulo → foto → texto), margen lateral 2.4vw
+ *   - TABLET: dos columnas 218 : 241, hueco 7.9vw, márgenes 3.7vw / 3.5vw
+ *   - ESCRITORIO: dos columnas iguales (34vw), hueco 14.9vw, márgenes 2.4vw / 14.6vw
+ *   - columna izquierda: subtítulo opcional + foto 27:20 + caption
+ *   - columna derecha (bloques internos): párrafos, títulos, lista sin viñetas y fotos;
+ *     las fotos son 27:20 a todo el ancho; con la clase "is-portrait" (Advanced → Additional CSS class)
+ *     pasan a vertical 21:26 al 60 % del ancho en tablet y escritorio
+ *
+ * Las fuentes (Jost) NO se cargan aquí: el tema debe cargarlas (pesos 300, 400 y 500).
+ * Se pueden cambiar con la variable --project-article-font.
+ *
+ *   div.project-article
+ *     div.project-article__aside > p.__subheading + figure.__figure > (div.__media > img.__image) + figcaption.__caption
+ *     div.project-article__content   (InnerBlocks: p, h2-h6, ul/ol, figure.wp-block-image)
+ */
+
+/* ---------- Móvil (base): una columna ---------- */
+
+.project-article {
+  --project-article-font: "Jost", "Helvetica Neue", Arial, sans-serif;
+  /* Margen lateral */
+  --project-article-gutter: 2.4vw;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 23.5vw;
+  align-items: start;
+  /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+  margin: 0;
+  padding: 10.6vw var(--project-article-gutter) 10vw;
+  background-color: rgb(242 239 238);
+  color: #373737;
+  font-family: var(--project-article-font);
+}
+
+.project-article > * {
+  min-width: 0;
+}
+
+/* ----- Columna izquierda ----- */
+
+.project-article .project-article__subheading {
+  margin: 0 0 17vw;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.project-article .project-article__figure {
+  margin: 0;
+}
+
+/* La foto llena la caja y se recorta con object-fit: cover */
+.project-article .project-article__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 27 / 20;
+  overflow: hidden;
+  background: #d9d3cf; /* color mientras carga la imagen */
+}
+
+.project-article .project-article__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* Caption: el mismo estilo para la foto de la izquierda y las del contenido */
+.project-article .project-article__caption,
+.project-article .project-article__content figcaption {
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  text-align: left;
+  color: inherit;
+  opacity: 0.65;
+}
+
+.project-article .project-article__caption a,
+.project-article .project-article__content figcaption a {
+  color: inherit;
+}
+
+/* ----- Columna derecha (bloques internos) ----- */
+
+.project-article .project-article__content {
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+}
+
+.project-article .project-article__content > :first-child {
+  margin-top: 0;
+}
+
+.project-article .project-article__content > :last-child {
+  margin-bottom: 0;
+}
+
+.project-article .project-article__content p {
+  margin: 0 0 1.25em;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* Títulos dentro del texto (cita, "Makes one drink"…) */
+.project-article .project-article__content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 1.25em;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.07em;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+
+/* Lista sin viñetas */
+.project-article .project-article__content :is(ul, ol) {
+  margin: 0 0 1.25em;
+  padding: 0;
+  list-style: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.project-article .project-article__content li {
+  margin: 0;
+  padding: 0;
+}
+
+/* Fotos del contenido */
+.project-article .project-article__content figure.wp-block-image {
+  width: 100%;
+  margin: 11.2vw 0 0;
+}
+
+.project-article .project-article__content figure.wp-block-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 27 / 20;
+  object-fit: cover;
+}
+
+.project-article .project-article__content figure.wp-block-image.is-portrait img {
+  aspect-ratio: 21 / 26;
+}
+
+/* ---------- Tablet (768px en adelante): dos columnas ---------- */
+
+@media (min-width: 768px) {
+  .project-article {
+    grid-template-columns: minmax(0, 218fr) minmax(0, 241fr);
+    column-gap: 7.9vw;
+    row-gap: 0;
+    padding: 11.6vw 3.5vw 10.5vw 3.7vw;
+  }
+
+  .project-article .project-article__subheading {
+    margin-bottom: 9vw;
+    font-size: clamp(16px, 2.1vw, 22px);
+  }
+
+  .project-article .project-article__caption,
+  .project-article .project-article__content figcaption {
+    margin-top: 1.6vw;
+    font-size: 10px;
+  }
+
+  .project-article .project-article__content {
+    font-size: clamp(13px, 1.75vw, 17px);
+  }
+
+  .project-article .project-article__content :is(ul, ol) {
+    padding-left: 2vw;
+  }
+
+  .project-article .project-article__content figure.wp-block-image {
+    margin-top: 4.7vw;
+  }
+
+  .project-article .project-article__content figure.wp-block-image.is-portrait {
+    width: 64%;
+  }
+
+  /* Si falta una columna, la otra conserva su sitio */
+  .project-article.project-article--no-aside .project-article__content {
+    grid-column: 2;
+  }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+  .project-article {
+    --project-article-gutter: 2.4vw;
+
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14.9vw;
+    padding: 8.8vw 14.6vw 8.8vw var(--project-article-gutter);
+  }
+
+  .project-article .project-article__subheading {
+    margin-bottom: 6vw;
+    font-size: clamp(16px, 1.6vw, 34px);
+  }
+
+  .project-article .project-article__caption,
+  .project-article .project-article__content figcaption {
+    margin-top: 0.9vw;
+    font-size: clamp(10px, 0.74vw, 14px);
+  }
+
+  .project-article .project-article__content {
+    font-size: clamp(13px, 1.2vw, 23px);
+  }
+
+  .project-article .project-article__content :is(ul, ol) {
+    padding-left: 1.45vw;
+  }
+
+  .project-article .project-article__content figure.wp-block-image {
+    margin-top: 3.3vw;
+  }
+
+  .project-article .project-article__content figure.wp-block-image.is-portrait {
+    width: 60%;
+  }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .project-article [data-rich-text-placeholder] {
+  opacity: 0.5;
+}
+
+.editor-styles-wrapper .project-article .project-article__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .project-article .project-article__actions {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .project-article .project-article__media:hover .project-article__actions,
+.editor-styles-wrapper .project-article .project-article__actions:focus-within {
+  opacity: 1;
+}

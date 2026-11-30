@@ -1,0 +1,186 @@
+/*
+ * Bloque "Offset Pair" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño de escritorio (lienzo de 1523 px de ancho), escaladas con vw.
+ * Solo había diseño de escritorio: la versión móvil es una propuesta (una columna).
+ *   - fondo rgb(242, 239, 238), texto #373737, captions en gris claro
+ *   - dos fotos verticales con la misma proporción (≈ 0.816 = 49:60) y distinto tamaño:
+ *       imagen 1 (pequeña): 33.4vw de ancho, empieza a 9.06vw del borde izquierdo y 7.6vw más abajo
+ *       imagen 2 (grande):  45.8vw de ancho, termina a 2.76vw del borde derecho
+ *       hueco entre ambas 8.9vw; ≈ 5.06vw arriba y ≈ 3.9vw abajo
+ *   - caption a ≈ 1vw de su foto, alineado con el borde de la foto
+ *   - con .offset-pair--reverse las dos fotos se intercambian de lado (en móvil la grande sube primero)
+ *
+ *   div.offset-pair
+ *     figure.offset-pair__item.offset-pair__item--1 | --2
+ *       div.offset-pair__media > img.offset-pair__image
+ *       figcaption.offset-pair__caption
+ */
+
+/* ---------- Móvil (base): una columna ---------- */
+
+.offset-pair {
+  --offset-pair-font: "Jost", "Helvetica Neue", Arial, sans-serif;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10vw;
+  /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+  margin: 0;
+  padding: 10vw 4vw 8vw;
+  background-color: rgb(242 239 238);
+  color: #373737;
+}
+
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.offset-pair .offset-pair__item {
+  min-width: 0;
+  margin: 0;
+}
+
+/* La pequeña ocupa ~73 % y la grande todo el ancho */
+.offset-pair .offset-pair__item--1 {
+  width: 73%;
+}
+
+.offset-pair .offset-pair__item--2 {
+  width: 100%;
+}
+
+/* Invertido: la grande sube primero y la pequeña se pega a la derecha */
+.offset-pair.offset-pair--reverse .offset-pair__item--1 {
+  order: 2;
+  align-self: flex-end;
+}
+
+.offset-pair.offset-pair--reverse .offset-pair__item--2 {
+  order: 1;
+}
+
+/* La foto llena la caja y se recorta con object-fit: cover */
+.offset-pair .offset-pair__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 49 / 60;
+  overflow: hidden;
+  background: #d9d3cf; /* color mientras carga la imagen */
+}
+
+.offset-pair .offset-pair__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* Caption / crédito */
+.offset-pair .offset-pair__caption {
+  margin: 12px 0 0;
+  padding: 0;
+  font-family: var(--offset-pair-font);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  text-align: left;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.offset-pair .offset-pair__caption a {
+  color: inherit;
+}
+
+/* ---------- Tablet (768px en adelante): dos columnas escalonadas ---------- */
+
+@media (min-width: 768px) {
+  .offset-pair {
+    display: grid;
+    grid-template-columns: 33.4fr 8.9fr 45.8fr;
+    column-gap: 0;
+    row-gap: 0;
+    align-items: start;
+    /* 9.06vw a la izquierda y 2.76vw a la derecha */
+    padding: 5.06vw 2.76vw 3.9vw 9.06vw;
+  }
+
+  .offset-pair .offset-pair__item--1,
+  .offset-pair .offset-pair__item--2 {
+    width: auto;
+  }
+
+  /* 1 · pequeña, a la izquierda y más abajo */
+  .offset-pair .offset-pair__item--1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 7.6vw;
+  }
+
+  /* 2 · grande, a la derecha */
+  .offset-pair .offset-pair__item--2 {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* Invertido: márgenes espejo y las fotos cambian de columna */
+  .offset-pair.offset-pair--reverse {
+    grid-template-columns: 45.8fr 8.9fr 33.4fr;
+    padding: 5.06vw 9.06vw 3.9vw 2.76vw;
+  }
+
+  .offset-pair.offset-pair--reverse .offset-pair__item--1 {
+    order: 0;
+    align-self: start;
+    grid-column: 3;
+  }
+
+  .offset-pair.offset-pair--reverse .offset-pair__item--2 {
+    order: 0;
+    grid-column: 1;
+  }
+
+  .offset-pair .offset-pair__caption {
+    margin-top: 1vw;
+    font-size: clamp(10px, 0.9vw, 14px);
+  }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+  .offset-pair .offset-pair__caption {
+    font-size: clamp(11px, 0.74vw, 15px);
+  }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .offset-pair [data-rich-text-placeholder] {
+  opacity: 0.5;
+}
+
+.editor-styles-wrapper .offset-pair .offset-pair__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .offset-pair .offset-pair__actions {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .offset-pair .offset-pair__media:hover .offset-pair__actions,
+.editor-styles-wrapper .offset-pair .offset-pair__actions:focus-within {
+  opacity: 1;
+}

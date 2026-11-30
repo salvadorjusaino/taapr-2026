@@ -1,0 +1,122 @@
+/* Front + editor */
+/*.industries {
+	position: relative;
+}*/
+
+.industries__eyebrow {
+	margin: 0;
+    font-family: var(--font-quasimoda-secondary);
+    font-style: normal;
+    font-weight: 400;
+    text-transform: uppercase;
+    color: var(--color-black);
+    font-size: 18px;
+    line-height: 28px;
+    letter-spacing: 0.03em;
+}
+
+.industries__lead {
+	margin: 0.25em 0 0;
+	max-width: 14em;
+    font-family: var(--font-headings-proxima-sera);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 36px;
+    line-height: 47px;
+    letter-spacing: 0.02em;
+    color: var(--color-black);
+}
+
+.industries__rows {
+	display: flex;
+	align-items: center;
+}
+
+.industries__row {
+	position: relative;
+}
+
+.industries__link {
+	color: inherit;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+
+/* Imagen: aparece centrada sobre el título al pasar el cursor */
+.industries__media {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 2;
+	margin: 0;
+	aspect-ratio: 3 / 4;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate( -50%, -50% ) scale( 1 );
+	transition: opacity 0.5s cubic-bezier( 0.625, 0.05, 0, 1 ), transform 0.5s cubic-bezier( 0.625, 0.05, 0, 1 );
+}
+
+.industries__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 4px;
+}
+
+.industries__row:hover .industries__media,
+.industries__row:focus-within .industries__media {
+	opacity: 1;
+	transform: translate( -50%, -50% ) scale( 1 );
+}
+
+/* Solo editor: filas apiladas y miniatura visible */
+.editor-styles-wrapper .industries__rows {
+    width: 100%;
+	flex-direction: row;
+	align-items: stretch;
+	gap: 1rem;
+	white-space: normal;
+    margin: 20px 0px 0px 0px;
+    overflow-x: auto;
+}
+
+.editor-styles-wrapper .industries__row {
+    display: flex;
+    flex-direction: column;
+	padding: 0.75rem;
+	border: 1px dashed rgba( 0, 0, 0, 0.25 );
+    margin: 0px 0px;
+    height: stretch;
+}
+
+.editor-styles-wrapper .industries__label {
+    font-family: var(--font-quasimoda-secondary);
+    font-style: normal;
+    font-weight: 400;
+    text-transform: uppercase;
+	margin: 0 0 0.5rem;
+	font-size: 0.85rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.editor-styles-wrapper .industries__thumb img {
+	display: block;
+	width: 6rem;
+	height: 8rem;
+	margin-bottom: 0.25rem;
+	object-fit: cover;
+	border-radius: 4px;
+}
+
+.editor-styles-wrapper .industries__row-actions button {
+    margin-top: 0.5rem;
+    padding: 0px 0.5rem;
+}
+
+.editor-styles-wrapper .industries__add {
+	margin-top: 1rem;
+}

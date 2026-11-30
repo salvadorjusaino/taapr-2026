@@ -1,0 +1,101 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/project-collage",
+  "title": "Project Collage",
+  "category": "taapr",
+  "icon": "format-gallery",
+  "description": "Title, tags and description with three staggered images (wide, tall, wide), each with a caption. Scattered on desktop, stacked on tablet and mobile.",
+  "keywords": [
+    "project",
+    "collage",
+    "staggered",
+    "images",
+    "gallery",
+    "caption",
+    "title",
+    "tags",
+    "case study"
+  ],
+  "textdomain": "taapr",
+  "attributes": {
+    "isPreview": {
+      "type": "boolean",
+      "default": false
+    },
+    "align": {
+      "type": "string",
+      "default": "full"
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "titleLevel": {
+      "type": "number",
+      "default": 2
+    },
+    "titleUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "titleNewTab": {
+      "type": "boolean",
+      "default": false
+    },
+    "tags": {
+      "type": "string",
+      "default": ""
+    },
+    "description": {
+      "type": "string",
+      "default": ""
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": [
+        {
+          "imageId": 0,
+          "imageUrl": "",
+          "imageAlt": "",
+          "caption": ""
+        },
+        {
+          "imageId": 0,
+          "imageUrl": "",
+          "imageAlt": "",
+          "caption": ""
+        },
+        {
+          "imageId": 0,
+          "imageUrl": "",
+          "imageAlt": "",
+          "caption": ""
+        }
+      ]
+    }
+  },
+  "supports": {
+    "align": [
+      "full"
+    ],
+    "anchor": true,
+    "html": false,
+    "color": {
+      "background": true,
+      "text": true
+    }
+  },
+  "example": {
+    "attributes": {
+      "isPreview": true
+    },
+    "viewportWidth": 1440
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,274 @@
+/*
+ * Bloque "Profile Split" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño (lienzo de 1263 px de ancho), escaladas con vw:
+ *   - fondo rgb(242, 239, 238), texto #373737
+ *   - dos columnas (615 / 648 en el diseño); la foto va pegada al borde izquierdo (615 × 955 px, ≈ 0.644)
+ *   - ≈ 100px (7.9vw) de aire arriba de la foto; caption a ~12px de la foto, sangrado ≈ 2.8vw
+ *   - columna derecha: título serif ≈ 32px (≈2.5vw) + etiquetas ≈ 10px arriba, descripción ≈ 14.5px abajo
+ *     (el texto se reparte en toda la altura de la foto: encabezado arriba, descripción abajo)
+ *
+ * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
+ * Se pueden cambiar con las variables --profile-split-title-font / --profile-split-body-font.
+ *
+ *   div.profile-split
+ *     figure.profile-split__figure
+ *       div.profile-split__media > img.profile-split__image
+ *       figcaption.profile-split__caption
+ *     div.profile-split__content
+ *       div.profile-split__header > h2.profile-split__title + p.profile-split__tags
+ *       p.profile-split__description
+ */
+
+/* ---------- Móvil (base): una columna ---------- */
+
+.profile-split {
+    --profile-split-title-font: "proxima-sera", sans-serif;
+    --profile-split-body-font: "quasimoda", sans-serif;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+    margin: 0;
+    padding: 0 0 56px;
+    background-color: rgb(242 239 238);
+    color: #373737;
+}
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.profile-split .profile-split__figure {
+    min-width: 0;
+    margin: 0;
+}
+
+/* La foto llena la caja y se recorta con object-fit: cover */
+.profile-split .profile-split__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: #d9d3cf;
+    /* color mientras carga la imagen */
+}
+
+.profile-split .profile-split__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    object-fit: cover;
+}
+
+/* Caption / crédito */
+.profile-split .profile-split__caption {
+    margin: 12px 0 0;
+    padding: 0 20px;
+    font-family: var(--profile-split-body-font);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-align: left;
+    color: inherit;
+}
+
+.profile-split .profile-split__caption a {
+    color: inherit;
+}
+
+/* Columna de texto */
+.profile-split .profile-split__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    min-width: 0;
+    padding: 48px 24px 0;
+    text-align: center;
+}
+
+.profile-split .profile-split__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.profile-split .profile-split__title {
+    margin: 0;
+    padding: 0;
+    font-family: var(--profile-split-title-font);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: center;
+    text-wrap: balance;
+    color: inherit;
+}
+
+.profile-split .profile-split__tags {
+    margin: 20px 0 0;
+    padding: 0;
+    font-family: var(--profile-split-body-font);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+    color: inherit;
+    opacity: 0.77;
+}
+
+.profile-split .profile-split__description {
+    max-width: 27em;
+    margin: 0;
+    padding: 0;
+    font-family: var(--profile-split-body-font);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.8;
+    letter-spacing: 0.03em;
+    text-align: center;
+    text-wrap: pretty;
+    color: inherit;
+}
+
+.profile-split .profile-split__description a {
+    color: inherit;
+}
+
+/* Si falta una parte, la otra ocupa todo el ancho */
+.profile-split.profile-split--no-media .profile-split__content,
+.profile-split.profile-split--no-content .profile-split__figure {
+    grid-column: 1 / -1;
+}
+
+/* Título como enlace: mismo aspecto, con subrayado fino al pasar el ratón o enfocar */
+.profile-split .profile-split__title-link {
+    color: inherit;
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+}
+
+.profile-split .profile-split__title-link:hover,
+.profile-split .profile-split__title-link:focus-visible {
+    text-decoration: underline;
+}
+
+/* ---------- Tablet (768px en adelante): dos columnas ---------- */
+
+@media (min-width: 768px) {
+    .profile-split {
+        grid-template-columns: minmax(0, 615fr) minmax(0, 648fr);
+        /* ≈ 100px arriba y ≈ 15px de aire bajo el caption, como en el diseño */
+        padding: clamp(40px, 7.9vw, 160px) 0 clamp(24px, 5vw, 100px);
+    }
+
+    /* La foto tiene la proporción del diseño (615 / 955) */
+    .profile-split .profile-split__media {
+        aspect-ratio: 615 / 955;
+    }
+
+    .profile-split .profile-split__caption {
+        margin-top: clamp(8px, 0.95vw, 18px);
+        padding: 0 0 0 clamp(16px, 2.8vw, 56px);
+        font-size: clamp(10px, 0.88vw, 15px);
+    }
+
+    /* Encabezado arriba y descripción abajo, repartidos en la altura de la foto */
+    .profile-split .profile-split__content {
+        justify-content: space-between;
+        gap: 40px;
+        padding: clamp(24px, 6.9vw, 140px) clamp(20px, 4vw, 80px) clamp(40px, 7vw, 140px);
+    }
+
+    .profile-split .profile-split__title {
+        font-size: clamp(24px, 2.5vw, 52px);
+    }
+
+    .profile-split .profile-split__tags {
+        margin-top: clamp(14px, 1.6vw, 32px);
+        font-size: clamp(9px, 0.8vw, 15px);
+    }
+
+    .profile-split .profile-split__description {
+        font-size: clamp(12px, 1.15vw, 22px);
+    }
+}
+
+/* ---------- Variante invertida: foto a la derecha, texto a la izquierda (768px en adelante) ---------- */
+
+@media (min-width: 768px) {
+    .profile-split.profile-split--reverse {
+        grid-template-columns: minmax(0, 648fr) minmax(0, 615fr);
+    }
+
+    .profile-split.profile-split--reverse .profile-split__figure {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .profile-split.profile-split--reverse .profile-split__content {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    /* El caption se alinea al borde derecho de la pantalla, como en el espejo del diseño */
+    .profile-split.profile-split--reverse .profile-split__caption {
+        padding: 0 clamp(16px, 2.8vw, 56px) 0 0;
+        text-align: right;
+    }
+
+    /* Solo foto o solo texto: ocupan todo el ancho, sin columna vacía */
+    .profile-split.profile-split--reverse.profile-split--no-media .profile-split__content,
+    .profile-split.profile-split--reverse.profile-split--no-content .profile-split__figure {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+    .profile-split .profile-split__content {
+        padding-right: clamp(24px, 5vw, 100px);
+        padding-left: clamp(24px, 5vw, 100px);
+    }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .profile-split .profile-split__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .profile-split .profile-split__actions {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 2;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .profile-split .profile-split__media:hover .profile-split__actions,
+.editor-styles-wrapper .profile-split .profile-split__actions:focus-within {
+    opacity: 1;
+}
+
+.editor-styles-wrapper .profile-split [data-rich-text-placeholder] {
+    opacity: 0.5;
+}
+
+/* En el editor, un título con enlace se subraya para distinguirlo */
+.editor-styles-wrapper .profile-split .profile-split__title.has-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+}

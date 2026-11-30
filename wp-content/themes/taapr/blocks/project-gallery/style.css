@@ -1,0 +1,343 @@
+/*
+ * Bloque "Project Gallery" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño (lienzo de 1449 px de ancho), escaladas con vw:
+ *   - fondo rgb(242, 239, 238), texto #373737
+ *   - texto alineado a la izquierda, sangrado ≈ 14.9vw; título serif ≈ 38px (≈2.62vw),
+ *     etiquetas ≈ 11px en mayúsculas, descripción ≈ 17.5px (≈1.2vw), ~27em de ancho
+ *   - fila de imágenes con scroll horizontal, 39px (2.7vw) desde el borde izquierdo, 20px entre ellas;
+ *     todas de 505px de alto (≈34.9vw): horizontal 7:5 (706 px) y vertical ≈ 0.65 (329 px);
+ *     la última se corta en el borde derecho para invitar a deslizar; esquinas de ≈ 6px
+ *   - caption a ≈ 8px de la imagen, ≈ 12px
+ *
+ * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
+ * Se pueden cambiar con las variables --project-gallery-title-font / --project-gallery-body-font.
+ *
+ *   div.project-gallery
+ *     div.project-gallery__intro > h2.__title + p.__tags + p.__description
+ *     div.project-gallery__track
+ *       figure.project-gallery__item.is-landscape | .is-portrait
+ *         div.project-gallery__media > img.project-gallery__image
+ *         figcaption.project-gallery__caption
+ */
+
+/* ---------- Móvil (base) ---------- */
+
+.project-gallery {
+    --project-gallery-title-font: "proxima-sera", sans-serif;
+    --project-gallery-body-font: "quasimoda", sans-serif;
+    /* Alto común de todas las imágenes */
+    --project-gallery-height: 260px;
+    --project-gallery-gap: 12px;
+    --project-gallery-gutter: 20px;
+
+    /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+    margin: 0;
+    padding: 0px 0 0px;
+    background-color: rgb(242 239 238);
+    color: var(--color-dark-gray);
+}
+
+/* ----- Texto ----- */
+
+.project-gallery .project-gallery__intro {
+    max-width: 100%;
+    margin: 0 0 100px;
+    padding: 0 15px;
+    text-align: left;
+}
+
+.project-gallery .project-gallery__title {
+    font-family: var(--project-gallery-title-font);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    flex: none;
+    order: 0;
+    align-self: stretch;
+    flex-grow: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.project-gallery .project-gallery__tags {
+    font-family: var(--project-gallery-body-font);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-medium-gray);
+    align-self: stretch;
+    flex-grow: 0;
+    opacity: 0.77;
+    margin: 30px 0 0;
+    padding: 0;
+}
+
+.project-gallery .project-gallery__description {
+    max-width: 27em;
+    font-family: var(--project-gallery-body-font);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    flex: none;
+    order: 2;
+    align-self: stretch;
+    flex-grow: 0;
+    text-wrap: pretty;
+    color: inherit;
+    margin: 22px 0 0;
+    padding: 0;
+}
+
+.project-gallery .project-gallery__description a {
+    color: inherit;
+}
+
+.project-gallery .project-gallery__title-link {
+    color: inherit;
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+}
+
+.project-gallery .project-gallery__title-link:hover,
+.project-gallery .project-gallery__title-link:focus-visible {
+    text-decoration: underline;
+}
+
+/* ----- Fila de imágenes con scroll horizontal ----- */
+
+.project-gallery .project-gallery__track {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--project-gallery-gap);
+    padding: 0px 0px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--project-gallery-gutter);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* Firefox */
+}
+
+.project-gallery .project-gallery__track .swiper {
+    overflow: visible;
+
+    .swiper-slide {
+        width: auto;
+    }
+
+    .swiper-slide:last-child {
+        margin-right: 0px !important;
+    }
+}
+
+
+.project-gallery .project-gallery__track::-webkit-scrollbar {
+    display: none;
+}
+
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.project-gallery .project-gallery__item {
+    flex: 0 0 auto;
+    margin: 0;
+    scroll-snap-align: start;
+}
+
+/* Todas miden lo mismo de alto; el ancho sale de la proporción */
+.project-gallery .project-gallery__media {
+    position: relative;
+    height: var(--project-gallery-height);
+    aspect-ratio: 7 / 5;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #d9d3cf;
+    /* color mientras carga la imagen */
+}
+
+.project-gallery .project-gallery__item.is-portrait .project-gallery__media {
+    aspect-ratio: 13 / 20;
+}
+
+.project-gallery .project-gallery__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    max-width: none;
+    margin: 0;
+    object-fit: cover;
+    -webkit-user-drag: none;
+}
+
+/* El caption no ensancha la tarjeta: se ajusta al ancho de la imagen */
+.project-gallery .project-gallery__caption {
+    width: 0;
+    min-width: 100%;
+    margin: 6px 0 0;
+    padding: 0;
+    font-family: var(--project-gallery-body-font);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    text-align: left;
+    color: inherit;
+}
+
+.project-gallery .project-gallery__caption a {
+    color: inherit;
+}
+
+/* ---------- Tablet (768px en adelante) ---------- */
+
+@media (min-width: 768px) {
+    .project-gallery {
+        --project-gallery-height: 34.85vw;
+        /* 505 / 1449 */
+        --project-gallery-gap: clamp(12px, 1.38vw, 28px);
+        --project-gallery-gutter: 2.7vw;
+        padding: clamp(40px, 7.7vw, 160px) 0 clamp(60px, 9vw, 180px);
+    }
+
+    .project-gallery .project-gallery__intro {
+        margin-bottom: 100px;
+        padding-left: 40px;
+        padding-right: 40px;
+    }
+
+    .project-gallery .project-gallery__track {
+        padding-left: 40px;
+        padding-right: 0px;
+        scroll-padding-inline: 40px;
+    }
+
+    .project-gallery .project-gallery__title {
+        font-size: 36px;
+        line-height: 47px;
+    }
+
+    .project-gallery .project-gallery__tags {
+        font-size: 11px;
+        line-height: 16px;
+    }
+
+    .project-gallery .project-gallery__description {
+        font-size: 18px;
+        line-height: 30px;
+    }
+
+    .project-gallery .project-gallery__caption {
+        margin-top: 10px;
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .project-gallery .project-gallery__media {
+        border-radius: clamp(4px, 0.4vw, 8px);
+    }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+
+    .project-gallery .project-gallery__intro {
+        margin-bottom: 100px;
+        padding-left: 14.9vw;
+        padding-right: var(--project-gallery-gutter);
+    }
+
+    /* En escritorio el scroll se "imanta" a cada imagen */
+    .project-gallery .project-gallery__track {
+        padding-right: 1px;
+        scroll-snap-type: x mandatory;
+
+        .swiper-wrapper {
+            width: calc(100% - 10px);
+        }
+    }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .project-gallery [data-rich-text-placeholder] {
+    opacity: 0.5;
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__track {
+    scroll-snap-type: none;
+    /* en el editor no se "imanta" para poder seleccionar con comodidad */
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Botones sobre la imagen: solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .project-gallery .project-gallery__actions {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__add .components-button.is-secondary,
+.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-secondary {
+    color: var(--wp--preset--color--white);
+    background: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-destructive {
+    color: var(--wp--preset--color--white);
+    background: var(--wp-components-color-accent);
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.project-gallery__switch,
+.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-secondary:disabled {
+    color: var(--color-black);
+    border-color: #dbdbdb;
+    background: #dbdbdb;
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-secondary:disabled {
+    opacity: .85;
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button:focus:not(:active) {
+    outline: 0px solid var(--wp-admin-theme-color);
+    outline-offset: 0px;
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__media:hover .project-gallery__actions,
+.editor-styles-wrapper .project-gallery .project-gallery__actions:focus-within {
+    opacity: 1;
+}
+
+.editor-styles-wrapper .project-gallery .project-gallery__add {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-width: 180px;
+}

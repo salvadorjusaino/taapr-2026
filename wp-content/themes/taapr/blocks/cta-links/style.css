@@ -1,0 +1,203 @@
+/*
+ * Bloque "CTA with Links" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño de escritorio (lienzo de 1217 × 807 px), escaladas con vw.
+ * Solo había diseño de escritorio: tablet usa las mismas proporciones y móvil es una propuesta.
+ *   - fondo: rgb(242, 239, 238) hasta el 66.8 % del alto; de ahí se funde hasta rgb(212, 221, 228)
+ *     (llega al 91.7 %), con una curva suave como en el diseño
+ *   - bloque de contenido centrado, un poco por encima del centro (centro en el 46.5 % del alto)
+ *   - título serif ≈ 60px (≈ 4.93vw) con tracking amplio ≈ 0.08em, color #373737
+ *   - descripción sans ligera ≈ 15px (≈ 1.23vw), tracking ≈ 0.06em, interlineado ≈ 1.63, 2 líneas (≈ 68vw)
+ *   - enlaces ≈ 12px con flecha larga y fina de 22px, separados ≈ 3.5vw
+ *
+ * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
+ * Se pueden cambiar con --cta-links-title-font / --cta-links-body-font.
+ * Los colores del degradado se cambian con --cta-links-from / --cta-links-to.
+ *
+ *   div.cta-links
+ *     div.cta-links__inner
+ *       h2.cta-links__title
+ *       p.cta-links__description
+ *       ul.cta-links__list > li.cta-links__item > a.cta-links__link (span.__label + svg.__arrow)
+ */
+
+/* ---------- Móvil (base) ---------- */
+
+.cta-links {
+    --cta-links-title-font:  "proxima-sera", sans-serif;
+    --cta-links-body-font: "quasimoda", sans-serif;
+    --cta-links-from: rgb(242 239 238);
+    --cta-links-to: rgb(212 221 228);
+    --color-black: #373737;
+    --color-white: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+    margin: 0;
+    min-height: 160vw;
+    /* El contenido queda un poco por encima del centro, como en el diseño */
+    padding: 20vw 6vw 28vw;
+    color: var(--color-black);
+    background-color: var(--cta-links-from);
+    text-align: center;
+}
+
+.cta-links .cta-links__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* Título */
+.cta-links .cta-links__title {
+    max-width: 12em;
+    margin: 0;
+    padding: 0;
+    font-family: var(--cta-links-title-font);
+    font-size: clamp(34px, 9.4vw, 52px);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-wrap: balance;
+    color: inherit;
+}
+
+/* Descripción */
+.cta-links .cta-links__description {
+    max-width: 34em;
+    margin: 18px 0 0;
+    padding: 0;
+    font-family: var(--cta-links-body-font);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.65;
+    letter-spacing: 0.05em;
+    text-align: center;
+    text-wrap: pretty;
+    color: inherit;
+}
+
+.cta-links .cta-links__description a {
+    color: inherit;
+}
+
+/* Enlaces */
+.cta-links .cta-links__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 32px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cta-links .cta-links__item {
+    margin: 0;
+    padding: 0;
+}
+
+.cta-links .cta-links__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--cta-links-body-font);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: inherit;
+}
+
+.cta-links .cta-links__arrow {
+    flex: none;
+    width: 22px;
+    height: 7px;
+    margin-top: 4px;
+    transition: transform 0.25s ease;
+}
+
+/* La flecha avanza un poco al pasar el ratón o enfocar el enlace */
+.cta-links a.cta-links__link:hover .cta-links__arrow,
+.cta-links a.cta-links__link:focus-visible .cta-links__arrow {
+    transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cta-links .cta-links__arrow {
+        transition: none;
+    }
+}
+
+/* ---------- Tablet (768px en adelante) ---------- */
+
+@media (min-width: 768px) {
+    .cta-links {
+        min-height: 66.3vw;
+        /* 807 / 1217 */
+        padding: 4.5vw 4vw 9.2vw;
+    }
+
+    .cta-links .cta-links__title {
+        max-width: none;
+        font-size: clamp(40px, 4.93vw, 100px);
+        letter-spacing: 0.078em;
+    }
+
+    .cta-links .cta-links__description {
+        max-width: 80vw;
+        margin-top: clamp(8px, 0.5vw, 14px);
+        font-size: clamp(14px, 1.9vw, 16px);
+    }
+
+    .cta-links .cta-links__list {
+        gap: 14px clamp(24px, 3.5vw, 64px);
+        margin-top: clamp(20px, 1.23vw, 30px);
+    }
+
+    .cta-links .cta-links__link {
+        font-size: 12px;
+    }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+    .cta-links .cta-links__description {
+        max-width: 68vw;
+        font-size: clamp(14px, 1.23vw, 28px);
+        letter-spacing: 0.067em;
+    }
+
+    .cta-links .cta-links__link {
+        font-size: clamp(12px, 0.99vw, 20px);
+    }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .cta-links [data-rich-text-placeholder] {
+    opacity: 0.5;
+}
+
+.editor-styles-wrapper .cta-links .cta-links__label {
+    display: inline-block;
+    min-width: 2ch;
+}
+
+.editor-styles-wrapper .cta-links .cta-links__add {
+    list-style: none;
+}
+
+.cta-links__panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}

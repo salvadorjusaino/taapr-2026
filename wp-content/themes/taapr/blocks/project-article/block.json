@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/project-article",
+  "title": "Project Article",
+  "category": "text",
+  "icon": "columns",
+  "description": "Two-column article: an optional subheading with an image and caption on the left, and free-form text (paragraphs, headings, lists and images) on the right. One column on mobile.",
+  "keywords": ["article", "story", "columns", "text", "image", "caption", "subheading", "press", "case study"],
+  "textdomain": "taapr",
+  "attributes": {
+    "align": { "type": "string", "default": "full" },
+    "subheading": { "type": "string", "default": "" },
+    "imageId": { "type": "number", "default": 0 },
+    "imageUrl": { "type": "string", "default": "" },
+    "imageAlt": { "type": "string", "default": "" },
+    "caption": { "type": "string", "default": "" }
+  },
+  "supports": {
+    "align": ["full"],
+    "anchor": true,
+    "html": false,
+    "color": { "background": true, "text": true }
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

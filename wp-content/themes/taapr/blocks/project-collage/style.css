@@ -1,0 +1,315 @@
+/*
+ * Bloque "Project Collage" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas de los tres diseños (escritorio 939 px, tablet 390 px, móvil 278 px), escaladas con vw:
+ *   - fondo rgb(242, 239, 238), texto #373737
+ *   - tres imágenes con proporción fija: 1 = 13:10, 2 = 16:25 (vertical), 3 = 7:5
+ *   - MÓVIL / TABLET: una columna. Imagen 1 pegada a la izquierda (90vw / 81vw), imagen 2 pegada a la
+ *     derecha (77vw / 48vw), imagen 3 a todo el ancho. Captions a 3.85vw del borde (la 2 alineada a su foto).
+ *   - ESCRITORIO: cuadrícula de 6 columnas (0 · 12.2 · 48.8 · 63.8 · 66.9 · 75.9 · 100 vw) en dos filas:
+ *       fila 1 → imagen 1 (cols 1-2) + texto (cols 4-6)
+ *       fila 2 → imagen 2 (col 6, sube 17.1vw) + imagen 3 (cols 2-4, baja 14.2vw)
+ *
+ * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
+ * Se pueden cambiar con las variables --project-collage-title-font / --project-collage-body-font.
+ *
+ *   div.project-collage
+ *     div.project-collage__intro > h2.__title + p.__tags + p.__description
+ *     figure.project-collage__item.project-collage__item--1 | --2 | --3
+ *       div.project-collage__media > img.project-collage__image
+ *       figcaption.project-collage__caption
+ */
+
+/* ---------- Móvil (base) ---------- */
+
+.project-collage {
+    --project-collage-title-font: "Newsreader", Georgia, "Times New Roman", serif;
+    --project-collage-body-font: "Jost", "Helvetica Neue", Arial, sans-serif;
+    /* Sangrado del texto y de los captions respecto al borde de la pantalla */
+    --project-collage-gutter: 3.85vw;
+    /* Espacio entre una imagen (con su caption) y la siguiente */
+    --project-collage-gap: 22.7vw;
+
+    display: block;
+    /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+    margin: 0;
+    padding: 25vw 0 15.5vw;
+    background-color: rgb(242 239 238);
+    color: #373737;
+}
+
+/* ----- Texto ----- */
+
+.project-collage .project-collage__intro {
+    margin: 0 0 22.7vw;
+    padding: 0 var(--project-collage-gutter);
+}
+
+.project-collage .project-collage__title {
+    margin: 0;
+    padding: 0;
+    font-family: var(--project-collage-title-font);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: inherit;
+}
+
+.project-collage .project-collage__description a {
+    color: inherit;
+}
+
+/* Título como enlace: mismo aspecto, con subrayado fino al pasar el ratón o enfocar */
+.project-collage .project-collage__title-link {
+    color: inherit;
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+}
+
+.project-collage .project-collage__title-link:hover,
+.project-collage .project-collage__title-link:focus-visible {
+    text-decoration: underline;
+}
+
+.project-collage .project-collage__tags {
+    margin: 18px 0 0;
+    padding: 0;
+    font-family: var(--project-collage-body-font);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: inherit;
+    opacity: 0.77;
+}
+
+.project-collage .project-collage__description {
+    max-width: 27em;
+    margin: 22px 0 0;
+    padding: 0;
+    font-family: var(--project-collage-body-font);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0.05em;
+    text-wrap: pretty;
+    color: inherit;
+}
+
+.project-collage .project-collage__description a {
+    color: inherit;
+}
+
+/* ----- Imágenes ----- */
+
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.project-collage .project-collage__item {
+    min-width: 0;
+    margin: var(--project-collage-gap) 0 0;
+}
+
+.project-collage .project-collage__item--1 {
+    width: 89.9%;
+    margin-top: 0;
+}
+
+.project-collage .project-collage__item--2 {
+    width: 77%;
+    margin-left: auto;
+    /* pegada al borde derecho */
+}
+
+.project-collage .project-collage__item--3 {
+    width: 100%;
+}
+
+/* La foto llena la caja y se recorta con object-fit: cover */
+.project-collage .project-collage__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 13 / 10;
+    overflow: hidden;
+    background: #d9d3cf;
+    /* color mientras carga la imagen */
+}
+
+.project-collage .project-collage__item--2 .project-collage__media {
+    aspect-ratio: 16 / 25;
+}
+
+.project-collage .project-collage__item--3 .project-collage__media {
+    aspect-ratio: 7 / 5;
+}
+
+.project-collage .project-collage__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    object-fit: cover;
+}
+
+/* Caption / crédito */
+.project-collage .project-collage__caption {
+    margin: 6px 0 0;
+    padding: 0 0 0 var(--project-collage-gutter);
+    font-family: var(--project-collage-body-font);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: inherit;
+}
+
+/* La foto 2 va pegada al borde derecho: su caption se alinea con la foto, no con el borde */
+.project-collage .project-collage__item--2 .project-collage__caption {
+    padding-left: 0;
+}
+
+.project-collage .project-collage__caption a {
+    color: inherit;
+}
+
+/* ---------- Tablet (768px en adelante) ---------- */
+
+@media (min-width: 768px) {
+    .project-collage {
+        --project-collage-gap: 13vw;
+
+        padding: 11vw 0 13.3vw;
+    }
+
+    .project-collage .project-collage__intro {
+        margin-bottom: 12.5vw;
+    }
+
+    .project-collage .project-collage__title {
+        font-size: clamp(32px, 4.2vw, 44px);
+    }
+
+    .project-collage .project-collage__description {
+        font-size: clamp(13px, 1.8vw, 17px);
+    }
+
+    .project-collage .project-collage__item--1 {
+        width: 80.8%;
+    }
+
+    .project-collage .project-collage__item--2 {
+        width: 47.7%;
+    }
+
+    .project-collage .project-collage__caption {
+        margin-top: 8px;
+        font-size: 12px;
+    }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+    .project-collage {
+        --project-collage-gutter: 2.8vw;
+
+        display: grid;
+        grid-template-columns: 12.2fr 36.6fr 15fr 3.1fr 9fr 24.1fr;
+        align-items: start;
+        padding: 10vw 0 8.1vw;
+    }
+
+    /* Texto: arriba a la derecha (desde el 63.8 % del ancho) */
+    .project-collage .project-collage__intro {
+        grid-column: 4 / 7;
+        grid-row: 1;
+        margin: 0;
+        padding: 0 2.4vw 0 0;
+    }
+
+    .project-collage .project-collage__title {
+        font-size: clamp(30px, 2.77vw, 56px);
+        line-height: 1.2;
+    }
+
+    .project-collage .project-collage__tags {
+        margin-top: 1.9vw;
+        font-size: clamp(10px, 0.78vw, 15px);
+    }
+
+    .project-collage .project-collage__description {
+        max-width: 28em;
+        margin-top: 2.1vw;
+        font-size: clamp(13px, 1.2vw, 24px);
+        line-height: 1.75;
+    }
+
+    /* Imágenes: cada una ocupa su tramo de columnas y todas miden su ancho exacto */
+    .project-collage .project-collage__item {
+        width: auto;
+        margin: 0;
+    }
+
+    /* 1 · horizontal, pegada a la izquierda (0 → 48.8vw); arranca a la altura del párrafo */
+    .project-collage .project-collage__item--1 {
+        grid-column: 1 / 3;
+        grid-row: 1;
+        margin-top: 11vw;
+    }
+
+    /* 2 · vertical, pegada a la derecha (75.9vw → 100vw); sube para quedar junto a la 1 */
+    .project-collage .project-collage__item--2 {
+        grid-column: 6 / 7;
+        grid-row: 2;
+        margin-top: -17.1vw;
+    }
+
+    /* 3 · horizontal grande (12.2vw → 66.9vw) */
+    .project-collage .project-collage__item--3 {
+        grid-column: 2 / 5;
+        grid-row: 2;
+        margin-top: 14.2vw;
+    }
+
+    .project-collage .project-collage__caption {
+        margin-top: 0.6vw;
+        font-size: clamp(10px, 0.88vw, 15px);
+    }
+
+    /* Solo la foto 1 lleva el caption separado del borde; las otras se alinean con su foto */
+    .project-collage .project-collage__item--3 .project-collage__caption {
+        padding-left: 0;
+    }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .project-collage [data-rich-text-placeholder] {
+    opacity: 0.5;
+}
+
+.editor-styles-wrapper .project-collage .project-collage__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .project-collage .project-collage__actions {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .project-collage .project-collage__media:hover .project-collage__actions,
+.editor-styles-wrapper .project-collage .project-collage__actions:focus-within {
+    opacity: 1;
+}

@@ -1,0 +1,45 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "taapr/tabs",
+    "title": "Tabs",
+    "category": "design",
+    "icon": "index-card",
+    "description": "Tabs with an elastic indicator and text that appears line by line.",
+    "attributes": {
+        "label": {
+            "type": "string",
+            "default": "Tabs"
+        },
+        "reveal": {
+            "type": "string",
+            "default": "lines",
+            "enum": [
+                "lines",
+                "words",
+                "chars"
+            ]
+        },
+        "tabs": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            },
+            "default": [
+                {
+                    "title": "Tab 1",
+                    "text": "Write the content of the first tab here."
+                },
+                {
+                    "title": "Tab 2",
+                    "text": "Write the content of the second tab here."
+                }
+            ]
+        }
+    },
+    "supports": {
+        "html": false
+    },
+    "editorScript": "file:./editor.js",
+    "render": "file:./render.php"
+}

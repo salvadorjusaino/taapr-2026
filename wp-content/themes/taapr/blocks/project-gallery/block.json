@@ -1,0 +1,82 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/project-gallery",
+  "title": "Project Gallery",
+  "category": "taapr",
+  "icon": "images-alt2",
+  "description": "Left-aligned title, tags and description followed by a horizontally scrolling row of landscape and portrait images, each with a caption.",
+  "keywords": [
+    "project",
+    "gallery",
+    "carousel",
+    "slider",
+    "images",
+    "caption",
+    "title",
+    "tags",
+    "case study"
+  ],
+  "textdomain": "taapr",
+  "attributes": {
+    "isPreview": {
+      "type": "boolean",
+      "default": false
+    },
+    "align": {
+      "type": "string",
+      "default": "full"
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "titleLevel": {
+      "type": "number",
+      "default": 2
+    },
+    "titleUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "titleNewTab": {
+      "type": "boolean",
+      "default": false
+    },
+    "tags": {
+      "type": "string",
+      "default": ""
+    },
+    "description": {
+      "type": "string",
+      "default": ""
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": []
+    }
+  },
+  "supports": {
+    "align": [
+      "full"
+    ],
+    "anchor": true,
+    "html": false,
+    "color": {
+      "background": true,
+      "text": true
+    }
+  },
+  "example": {
+    "attributes": {
+      "isPreview": true
+    },
+    "viewportWidth": 1440
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

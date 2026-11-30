@@ -1,0 +1,120 @@
+/*
+ * Bloque "Framed Image" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño de escritorio (lienzo de 1518 px de ancho), escaladas con vw.
+ * Solo había diseño de escritorio: tablet y móvil usan las mismas proporciones, con márgenes menores en móvil.
+ *   - fondo rgb(242, 239, 238), texto #373737, caption en gris claro
+ *   - foto 3:2 (1248 × 830 px) con 8.9vw de margen a cada lado y 8vw arriba
+ *   - caption a ≈ 1vw de la foto, alineado a su borde izquierdo, ancho máximo ≈ 39vw (2 líneas)
+ *   - ≈ 5vw de aire bajo el caption
+ *
+ *   div.framed-image
+ *     figure.framed-image__figure
+ *       div.framed-image__media > img.framed-image__image
+ *       figcaption.framed-image__caption
+ */
+
+/* ---------- Móvil (base) ---------- */
+
+.framed-image {
+  --framed-image-font: "Jost", "Helvetica Neue", Arial, sans-serif;
+
+  /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+  margin: 0;
+  padding: 10vw 4vw 8vw;
+  background-color: rgb(242 239 238);
+  color: #373737;
+}
+
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.framed-image .framed-image__figure {
+  margin: 0;
+}
+
+/* La foto llena la caja y se recorta con object-fit: cover */
+.framed-image .framed-image__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #d9d3cf; /* color mientras carga la imagen */
+}
+
+.framed-image .framed-image__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* Caption / crédito */
+.framed-image .framed-image__caption {
+  margin: 12px 0 0;
+  padding: 0;
+  font-family: var(--framed-image-font);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  text-align: left;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.framed-image .framed-image__caption a {
+  color: inherit;
+}
+
+/* ---------- Tablet (768px en adelante) ---------- */
+
+@media (min-width: 768px) {
+  .framed-image {
+    padding: 8vw 8.9vw 5.1vw;
+  }
+
+  .framed-image .framed-image__caption {
+    max-width: 39vw;
+    margin-top: 1vw;
+    font-size: clamp(10px, 0.9vw, 14px);
+  }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+  .framed-image .framed-image__caption {
+    font-size: clamp(11px, 0.75vw, 15px);
+  }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .framed-image [data-rich-text-placeholder] {
+  opacity: 0.5;
+}
+
+.editor-styles-wrapper .framed-image .framed-image__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .framed-image .framed-image__actions {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .framed-image .framed-image__media:hover .framed-image__actions,
+.editor-styles-wrapper .framed-image .framed-image__actions:focus-within {
+  opacity: 1;
+}

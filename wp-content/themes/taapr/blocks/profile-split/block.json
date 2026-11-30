@@ -1,0 +1,95 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/profile-split",
+  "title": "Profile Split",
+  "category": "taapr",
+  "icon": "align-pull-left",
+  "description": "Split layout: a tall portrait photo with caption on the left, and a centered title, tags and description on the right.",
+  "keywords": [
+    "profile",
+    "split",
+    "portrait",
+    "image",
+    "text",
+    "title",
+    "tags",
+    "caption",
+    "case study"
+  ],
+  "textdomain": "taapr",
+  "attributes": {
+    "isPreview": {
+      "type": "boolean",
+      "default": false
+    },
+    "align": {
+      "type": "string",
+      "default": "full"
+    },
+    "imageId": {
+      "type": "number",
+      "default": 0
+    },
+    "imageUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "imageAlt": {
+      "type": "string",
+      "default": ""
+    },
+    "caption": {
+      "type": "string",
+      "default": ""
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "titleLevel": {
+      "type": "number",
+      "default": 2
+    },
+    "titleUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "titleNewTab": {
+      "type": "boolean",
+      "default": false
+    },
+    "tags": {
+      "type": "string",
+      "default": ""
+    },
+    "description": {
+      "type": "string",
+      "default": ""
+    },
+    "reverse": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "supports": {
+    "align": [
+      "full"
+    ],
+    "anchor": true,
+    "html": false,
+    "color": {
+      "background": true,
+      "text": true
+    }
+  },
+  "example": {
+    "attributes": {
+      "isPreview": true
+    },
+    "viewportWidth": 1440
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,305 @@
+/*
+ * Bloque Reveal — imagen con blur que se enfoca al llegar el scroll.
+ * Se carga en el front-end y en el editor (campo "style" de block.json).
+ *
+ *   section.reveal
+ *     div.reveal__blur > img      capa borrosa (siempre visible)
+ *     div.reveal__band            banda nítida (fade-in)
+ *       img.reveal__sharp
+ *       div.reveal__content       texto + links (InnerBlocks)
+ */
+
+:root {
+    --blur: 28px;
+    --reveal-duration: 1.4s;
+    /* Alto del blur desvanecido arriba del 1.er reveal y abajo del último */
+    --edge: 200px;
+}
+
+/* ---------- Contenedor ---------- */
+
+.reveal {
+    --screen: 100vh;
+    /* Zona borrosa extra arriba / abajo de la banda (solo el 1.º y el último de un grupo) */
+    --zone-top: var(--edge);
+    --zone-bottom: var(--edge);
+    /* La banda nítida mide siempre 100vh; el alto total suma las zonas borrosas que se muestren:
+     1.º = 100vh + edge, último = 100vh + edge, los de en medio = 100vh */
+    --h: calc(var(--screen) + var(--zone-top) + var(--zone-bottom));
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    /* Sin width: 100%: el ancho completo lo da .alignfull de WordPress (márgenes negativos) */
+    height: var(--h);
+    width: 100%;
+    /* Los estilos de bloque de WordPress añaden márgenes entre bloques: fuera */
+    margin-block: 0;
+}
+
+/* Puntos de snap: los .reveal y el spacer que va justo antes del primero.
+       Los bloques que vengan después del último .reveal no snappean. */
+.reveal,
+.spacer:has(+ .reveal) {
+    scroll-snap-align: start;
+    /* Evita saltarse bloques al hacer scroll rápido */
+    scroll-snap-stop: always;
+}
+
+/* ---------- Espaciadores de demo (para poder hacer scroll) ---------- */
+
+.spacer {
+    /* Deja ver en la pantalla inicial el blur (--edge) del primer .reveal */
+    height: calc(100svh - var(--edge));
+    display: grid;
+    place-items: center;
+}
+
+/* 100svh evita saltos con las barras del navegador móvil */
+@supports (height: 100svh) {
+    .reveal {
+        --screen: 100svh;
+    }
+}
+
+/*
+  Varios .reveal seguidos:
+  - Solo el PRIMERO muestra el blur de arriba.
+  - Solo el ÚLTIMO muestra el blur de abajo.
+  - Los de en medio no muestran ninguno: las bandas nítidas quedan pegadas.
+*/
+.reveal+.reveal {
+    --zone-top: 0px;
+}
+
+.reveal:has(+ .reveal) {
+    --zone-bottom: 0px;
+}
+
+/* ---------- Capa 1: imagen borrosa (siempre visible) ---------- */
+
+.reveal .reveal__blur {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    /* Se funde con el fondo solo en las zonas borrosas. Degradado suavizado (smootherstep):
+     en el borde exterior la opacidad sube muy despacio y el blur "llega al ras" sin corte. */
+    --fade: linear-gradient(to bottom, rgb(0 0 0 / 0.000) calc(var(--zone-top) * 0), rgb(0 0 0 / 0.009) calc(var(--zone-top) * 0.1), rgb(0 0 0 / 0.058) calc(var(--zone-top) * 0.2), rgb(0 0 0 / 0.163) calc(var(--zone-top) * 0.3), rgb(0 0 0 / 0.317) calc(var(--zone-top) * 0.4), rgb(0 0 0 / 0.500) calc(var(--zone-top) * 0.5), rgb(0 0 0 / 0.683) calc(var(--zone-top) * 0.6), rgb(0 0 0 / 0.837) calc(var(--zone-top) * 0.7), rgb(0 0 0 / 0.942) calc(var(--zone-top) * 0.8), rgb(0 0 0 / 0.991) calc(var(--zone-top) * 0.9), rgb(0 0 0 / 1.000) calc(var(--zone-top) * 1), rgb(0 0 0 / 1.000) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0), rgb(0 0 0 / 0.991) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.1), rgb(0 0 0 / 0.942) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.2), rgb(0 0 0 / 0.837) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.3), rgb(0 0 0 / 0.683) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.4), rgb(0 0 0 / 0.500) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.5), rgb(0 0 0 / 0.317) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.6), rgb(0 0 0 / 0.163) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.7), rgb(0 0 0 / 0.058) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.8), rgb(0 0 0 / 0.009) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 0.9), rgb(0 0 0 / 0.000) calc(100% - var(--zone-bottom) + var(--zone-bottom) * 1));
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+}
+
+.reveal .reveal__blur img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    filter: blur(var(--blur));
+    /* Evita que los bordes del blur queden transparentes */
+    transform: scale(1.1);
+}
+
+/* ---------- Capa 2: banda nítida (fade-in al llegar el scroll) ---------- */
+
+.reveal .reveal__band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* La banda ocupa todo el alto menos las zonas borrosas que se muestren */
+    top: var(--zone-top);
+    z-index: 1;
+    height: calc(var(--h) - var(--zone-top) - var(--zone-bottom));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    transition: opacity var(--reveal-duration) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* La imagen nítida tiene el mismo tamaño y posición que la borrosa:
+   al hacer fade parece que simplemente "se enfoca" la franja central. */
+.reveal .reveal__sharp {
+    position: absolute;
+    left: 0;
+    /* Cubre exactamente el mismo lienzo (la sección completa) que la imagen borrosa */
+    top: calc(-1 * var(--zone-top));
+    display: block;
+    width: 100%;
+    height: var(--h);
+    max-width: none;
+    margin: 0;
+    object-fit: cover;
+    transform: scale(1.06);
+    transition: transform calc(var(--reveal-duration) * 1.4) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Sombra para que el texto blanco se lea bien */
+.reveal .reveal__band::after {
+    content: none;
+}
+
+/* ---------- Contenido (texto + links) ---------- */
+
+.reveal .reveal__content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* La banda mide exactamente 100vh, así que el contenido también */
+    top: 0;
+    height: var(--screen);
+    margin: 0;
+    padding: 0 20px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0px;
+    color: #fff;
+    text-align: center;
+    transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+    isolation: isolate;
+}
+
+.reveal .reveal__content--overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: rgba(20, 16, 14, 0.38);
+    pointer-events: none;
+}
+
+/* Los márgenes entre bloques de WordPress sobran: el espacio lo da el gap */
+.reveal .reveal__content>* {
+    margin: 0;
+}
+
+.reveal .reveal__content--overlay>* {
+    position: relative;
+    z-index: 1;
+}
+
+.reveal .reveal__text {
+    color: inherit;
+    font-size: clamp(20px, 2.6vw, 34px);
+    font-weight: 300;
+    line-height: 1.3;
+}
+
+.reveal .reveal__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 40px;
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+
+.reveal .reveal__links li {
+    margin: 0;
+    padding: 0;
+}
+
+.reveal .reveal__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Flecha (SVG como máscara: toma el color del texto) */
+.reveal .reveal__links a::after {
+    content: "";
+    width: 22px;
+    height: 8px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M0 4h21M18 1l3 3-3 3'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M0 4h21M18 1l3 3-3 3'/%3E%3C/svg%3E") no-repeat center / contain;
+    transition: transform 0.3s ease;
+}
+
+.reveal .reveal__links a:hover::after {
+    transform: translateX(5px);
+}
+
+/* ---------- Estado inicial / revelado ----------
+   Solo se oculta si el navegador ejecuta scripts: sin JS se ve la imagen nítida directamente
+   (y sin parpadeo, porque no depende de que cargue ningún script). */
+
+@media (scripting: enabled) {
+    .reveal .reveal__band {
+        opacity: 0;
+        will-change: opacity;
+    }
+
+    .reveal .reveal__content {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    .reveal.is-revealed .reveal__band {
+        opacity: 1;
+    }
+
+    .reveal.is-revealed .reveal__content {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.reveal.is-revealed .reveal__sharp {
+    transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reveal .reveal__band,
+    .reveal .reveal__sharp,
+    .reveal .reveal__content {
+        transition-duration: 0.01s !important;
+        transition-delay: 0s !important;
+    }
+}
+
+/* ---------- Editor ----------
+   Dentro del editor el bloque se ve completo y editable: sin zonas de blur, altura fija
+   y sin el estado "oculto" de la animación. */
+
+.editor-styles-wrapper .reveal {
+    --screen: 600px;
+    --edge: 0px;
+}
+
+.editor-styles-wrapper .reveal .reveal__band,
+.editor-styles-wrapper .reveal .reveal__content {
+    opacity: 1;
+    transform: none;
+}
+
+.editor-styles-wrapper .reveal .reveal__sharp {
+    transform: none;
+}
+
+.editor-styles-wrapper .reveal .reveal__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d9d3cf;
+}
+
+.editor-styles-wrapper .reveal .reveal__content .block-editor-block-list__layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.editor-styles-wrapper .reveal .reveal__content .wp-block {
+    color: #fff;
+}

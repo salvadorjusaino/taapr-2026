@@ -1,0 +1,462 @@
+/* Osmo Supply â€“ 404 Error Minigame (origineel). BRND-thema onderaan. */
+.minigame {
+    width: 100vw;
+    height: calc(100svh - 140px);
+    min-height: 55em;
+    position: relative;
+    overflow: hidden;
+}
+
+.mingame__navbar {
+    justify-content: space-between;
+    align-items: center;
+    padding: 48px;
+    display: flex;
+    position: relative;
+}
+
+.minigame__logo {
+    color: inherit;
+}
+
+.minigame__logo-svg {
+    width: 130px;
+}
+
+.minigame__links {
+    grid-column-gap: 32px;
+    grid-row-gap: 32px;
+    -webkit-user-select: none;
+    user-select: none;
+    display: flex;
+}
+
+.minigame__links-a {
+    color: inherit;
+    margin-bottom: 0;
+    font-size: 21px;
+    text-decoration: none;
+}
+
+.minigame__links-a.is--number {
+    padding-right: 16px;
+    position: relative;
+}
+
+.minigame__link-a-number {
+    color: #68695f;
+    font-size: 12px;
+    position: absolute;
+    right: 0;
+}
+
+.minigame__btn {
+    -webkit-user-select: none;
+    user-select: none;
+    color: inherit;
+    border-radius: 4px;
+    padding: 12px 20px;
+    text-decoration: none;
+
+    border-color: var(--color-dark-gray);
+    background-color: var(--color-dark-gray);
+    color: var(--color-light-gray);
+}
+
+.minigame__btn-p {
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    align-items: flex-end;
+    letter-spacing: 0.02em;
+    color: var(--color-light-gray);
+    white-space: nowrap;
+    margin-bottom: 0;
+    margin-top: 0;
+}
+
+.minigame__btn.is--secondary {
+    grid-column-gap: 10px;
+    grid-row-gap: 10px;
+    cursor: pointer;
+    justify-content: center;
+    margin-top: 32px;
+    padding: 10px 30px;
+    display: flex;
+}
+
+.minigame__center {
+    -webkit-user-select: none;
+    user-select: none;
+    flex-flow: column;
+    align-items: center;
+    width: 100%;
+    display: flex;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.minigame__eyebrow {
+    color: #68695f;
+    font-size: 40px;
+    position: absolute;
+    bottom: calc(100% + 16px);
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.minigame__h1 {
+    display: flex;
+    pointer-events: none;
+    justify-content: center;
+    font-size: 22.5vw;
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 29px;
+    text-align: center;
+    letter-spacing: 0.01em;
+    color: var(--color-dark-gray);
+}
+
+.minigame__h1-span {
+    font-size: 1em;
+}
+
+.minigame__line {
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0;
+    will-change: transform;
+    background-image: url("https://cdn.prod.website-files.com/682440ddab4988a65463fc81/682440f443da5051c42781e1_pull-line.svg");
+    background-position: 0 0;
+    background-size: contain;
+    height: 2px;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.minigame__controls {
+    z-index: 10;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    display: flex;
+    position: absolute;
+    bottom: 180px;
+    left: 0;
+    transition: 0.4s cubic-bezier(.65, 0, 0, 1);
+}
+
+.minigame:has([data-minigame-status="finished"]) .minigame__controls {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.minigame__pull {
+    cursor: grab;
+    will-change: transform;
+    border-radius: 4px;
+    flex-flow: column;
+    justify-content: center;
+    align-items: center;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    position: absolute;
+}
+
+.minigame__pull-hand {
+    pointer-events: none;
+    width: 40px;
+    position: relative;
+}
+
+.minigame__pull-text {
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 12px;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-feature-settings: 'pnum' on, 'lnum' on;
+    color: var(--color-dark-gray);
+    pointer-events: none;
+    margin-top: 0;
+    margin-bottom: 0;
+    position: absolute;
+    bottom: 0;
+}
+
+.minigame__rocket-top {
+    width: 34px;
+    display: none;
+    position: absolute;
+    transform: translate(0, -19px);
+}
+
+.minigame__pull.is--drag .minigame__rocket-top {
+    display: block;
+}
+
+.mingame__rocket {
+    opacity: 0;
+    pointer-events: none;
+    cursor: grab;
+    will-change: transform;
+    justify-content: center;
+    align-items: center;
+    width: 80px;
+    height: 120px;
+    display: flex;
+    position: absolute;
+    overflow: hidden;
+}
+
+.mingame__ball-svg {
+    width: 150%;
+    position: absolute;
+}
+
+.minigame__fly {
+    justify-content: center;
+    align-items: center;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    overflow: hidden;
+    transform: translate(-50%, -50%);
+}
+
+.minigame__fly-svg {
+    width: 120%;
+    position: absolute;
+    top: -15%;
+}
+
+.minigame__score {
+    z-index: 20;
+    pointer-events: none;
+    flex-flow: column;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    position: absolute;
+    inset: 0;
+}
+
+.minigame__score-screen {
+    grid-column-gap: 12px;
+    grid-row-gap: 12px;
+    pointer-events: auto;
+    text-align: center;
+    background-color: var(--color-white);
+    border-radius: 4px;
+    flex-flow: column;
+    align-items: center;
+    width: 100%;
+    max-width: 450px;
+    padding: 80px 40px;
+    display: flex;
+    transition: 0.4s cubic-bezier(.65, 0, 0, 1);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(32px) rotate(0.001deg) scale(0.9);
+}
+
+[data-minigame-status="finished"] .minigame__score-screen {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0px) rotate(0.001deg) scale(1);
+}
+
+.minigame__score-svg {
+    width: 48px;
+}
+
+.minigame__score-h2 {
+    font-family: var(--font-headings);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    text-wrap: balance;
+    margin: 0 0;
+    padding: 0;
+}
+
+.minigame__score-p {
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    align-items: flex-end;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    margin: 0;
+    opacity: .5;
+}
+
+.retry-svg {
+    width: 20px;
+}
+
+.dot {
+    pointer-events: none;
+    background-color: #242519;
+    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    position: absolute;
+}
+
+.dot.is--hidden {
+    display: none;
+}
+
+@media screen and (max-width: 991px) {
+    .minigame__h1 {
+        font-size: 40vw;
+    }
+
+    .mingame__navbar {
+        padding: 32px;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .minigame__eyebrow {
+        font-size: 28px;
+    }
+
+    .minigame__controls {
+        bottom: 140px;
+    }
+
+    .minigame__links {
+        display: none;
+    }
+
+    .minigame__fly {
+        width: 44px;
+        height: 44px;
+    }
+
+    .minigame {
+        min-height: 40em;
+    }
+
+    .mingame__rocket {
+        width: 60px;
+        height: 90px;
+    }
+
+    .mingame__navbar {
+        padding: 16px;
+    }
+}
+
+@media screen and (max-width: 479px) {
+    .minigame {
+        min-height: 30em;
+    }
+}
+
+
+.minigame {
+    color: #fff;
+    font-family: "Clash Display", Arial, sans-serif;
+}
+
+.minigame__logo-svg {
+    width: 70px;
+}
+
+.minigame__link-a-number {
+    color: rgba(255, 255, 255, .5);
+}
+
+.minigame__eyebrow {
+    font-family: var(--font-headings);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    text-wrap: balance;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+.minigame__line {
+    background-color: rgba(255, 255, 255, .35);
+}
+
+/* ---------- BRND: alles past in Ã©Ã©n scherm en de 'trek aan mij' zit hoger ----------
+   (het origineel was minimaal 55em hoog: op lagere schermen viel de knop tegen de onderrand) */
+.minigame {
+    min-height: 560px;
+}
+
+.minigame__center {
+    top: 50%;
+}
+
+.minigame__h1 {
+    font-size: min(22.5vw, 40svh);
+}
+
+.minigame__controls {
+    bottom: 20svh;
+}
+
+/* ruimte eronder om de raket naar beneden te trekken */
+.minigame__pull-text {
+    white-space: nowrap;
+    bottom: 2px;
+}
+
+/* liep in twee regels door het handje heen */
+.minigame__links-a {
+    font-size: 1.125em;
+    font-weight: 500;
+    letter-spacing: .02em;
+}
+
+.mingame__navbar .btn {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+@media (min-width: 768px) {
+    .minigame {
+        height: calc(100svh - 92px);
+    }
+
+    .minigame__h1 {
+        font-size: min(20vw, 34svh);
+    }
+
+    .minigame__pull-text {
+        font-size: 10px;
+    }
+}
+
+@media (min-width: 992px) {
+    .minigame__h1 {
+        font-size: min(10vw, 34svh);
+    }
+}

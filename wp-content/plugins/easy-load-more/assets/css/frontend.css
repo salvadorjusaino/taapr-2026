@@ -1,0 +1,38 @@
+.elm-wrapper {
+	text-align: center;
+	margin-bottom: 3em;
+}
+
+.elm-button {
+	font-family: MinervaModern-Regular;
+	-webkit-transition: all 0.15s ease;
+	transition: all 0.15s ease;
+	margin: 1em auto 0;
+	font-size: 0.8125rem;
+}
+
+.elm-button:focus,
+.elm-button:active {
+	outline: 0;
+}
+
+.elm-button.ajax-inactive {
+	display: none;
+}
+
+.elm-button.is-loading .elm-loading-anim {
+	display: block;
+}
+
+.elm-button.is-loading .elm-button-text {
+	display: none;
+}
+
+.elm-loading-anim {
+	display: none;
+}
+
+.elm-loading-icon {
+	width: 1.5em;
+	height: 1.5em;
+}

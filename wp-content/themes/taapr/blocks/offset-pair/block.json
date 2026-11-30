@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/offset-pair",
+  "title": "Offset Pair",
+  "category": "taapr",
+  "icon": "images-alt",
+  "description": "Two portrait images side by side at different sizes and heights, each with its own caption. A switch swaps the order of the images.",
+  "keywords": ["image", "pair", "two", "offset", "staggered", "diptych", "caption", "credit", "gallery"],
+  "textdomain": "taapr",
+  "attributes": {
+    "align": { "type": "string", "default": "full" },
+    "reverse": { "type": "boolean", "default": false },
+    "items": {
+      "type": "array",
+      "items": { "type": "object" },
+      "default": [
+        { "imageId": 0, "imageUrl": "", "imageAlt": "", "caption": "" },
+        { "imageId": 0, "imageUrl": "", "imageAlt": "", "caption": "" }
+      ]
+    }
+  },
+  "supports": {
+    "align": ["full"],
+    "anchor": true,
+    "html": false,
+    "color": { "background": true, "text": true }
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

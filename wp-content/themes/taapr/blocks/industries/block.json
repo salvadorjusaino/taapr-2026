@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "custom/industries",
+	"title": "Industries",
+	"category": "design",
+	"icon": "list-view",
+	"description": "Subtitle, title, and a list of rows, each with a title (link) and an image.",
+	"attributes": {
+		"subtitle": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "industries-block-editor",
+	"style": "industries-block"
+}

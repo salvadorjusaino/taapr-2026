@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "custom/industries-row",
+	"title": "Industries row",
+	"category": "design",
+	"icon": "minus",
+	"description": "One row: title (with optional link) and image.",
+	"parent": [ "custom/industries" ],
+	"attributes": {
+		"label": { "type": "string", "default": "" },
+		"url": { "type": "string", "default": "" },
+		"opensInNewTab": { "type": "boolean", "default": false },
+		"imageId": { "type": "number", "default": 0 },
+		"imageUrl": { "type": "string", "default": "" },
+		"imageAlt": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "industries-block-editor",
+	"style": "industries-block"
+}

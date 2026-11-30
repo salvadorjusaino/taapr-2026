@@ -1,0 +1,151 @@
+/*
+ * Bloque "Project Intro" (front-end y editor).
+ * Medidas tomadas del diseño (lienzo de 1377 px de ancho), escaladas con vw:
+ *   - fondo rgb(242, 239, 238), texto #373737
+ *   - título serif ≈ 54px (≈3.92vw), interlineado ≈ 1.17, 2 líneas equilibradas
+ *   - etiquetas en mayúsculas, ≈ 15px, tracking amplio, gris (#373737 al ~77 %)
+ *   - descripción sans ≈ 24px (≈1.74vw), tracking ≈ 0.03em, interlineado ≈ 1.7, ~26em de ancho
+ *   - ≈ 11.4vw de aire arriba y abajo; ≈ 24px título→etiquetas y ≈ 33px etiquetas→descripción
+ *
+ * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
+ * Se pueden cambiar con las variables --project-intro-title-font / --project-intro-body-font.
+ *
+ *   div.project-intro
+ *     div.project-intro__inner
+ *       h2.project-intro__title
+ *       p.project-intro__tags
+ *       p.project-intro__description
+ */
+
+.project-intro {
+    --project-intro-title-font: "proxima-sera", sans-serif;
+    --project-intro-body-font:  "quasimoda", sans-serif;
+
+    /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+    margin: 0;
+    padding: 75px 15px;
+    background-color: rgb(242 239 238);
+    color: var(--color-dark-gray);
+    text-align: center;
+}
+
+.wp-block-project-intro .project-intro {
+    padding: 0px 15px;
+}
+
+.project-intro .project-intro__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* Título */
+.project-intro .project-intro__title {
+    font-family: var(--project-intro-title-font);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 38px;
+    text-align: center;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    text-align: center;
+    text-wrap: balance;
+    color: inherit;
+    max-width: 14.1em;
+    margin: 0;
+    padding: 0;
+}
+
+/* Título como enlace: mismo aspecto, con subrayado fino al pasar el ratón o enfocar */
+.project-intro .project-intro__title-link {
+    color: inherit;
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+}
+
+.project-intro .project-intro__title-link:hover,
+.project-intro .project-intro__title-link:focus-visible {
+    text-decoration: underline;
+}
+
+/* Etiquetas (una por línea) */
+.project-intro .project-intro__tags {
+    margin: clamp(16px, 1.74vw, 36px) 0 0;
+    padding: 0;
+    font-family: var(--project-intro-body-font);
+    font-family: 'Quasimoda';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-dark-gray);
+    opacity: 0.77;
+}
+
+/* Descripción */
+.project-intro .project-intro__description {
+    max-width: 26em;
+    margin: clamp(20px, 2.4vw, 48px) 0 0;
+    padding: 0;
+    font-family: var(--project-intro-body-font);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    text-align: center;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    text-align: center;
+    text-wrap: pretty;
+    color: inherit;
+}
+
+.project-intro .project-intro__description a {
+    color: inherit;
+}
+
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+    
+    .wp-block-project-intro .project-intro {
+        padding: 0px 0px;
+    }
+
+    .project-intro .project-intro__title {
+        font-size: 36px;
+        line-height: 47px;
+    }
+
+    .project-intro .project-intro__tags {
+        font-size: 11px;
+        line-height: 16px;
+    }
+
+    .project-intro .project-intro__description {
+        font-size: 18px;
+        line-height: 30px;
+    }
+}
+
+
+
+/* ---------- Editor ---------- */
+
+/* El campo vacío conserva una altura mínima para poder hacer clic */
+.editor-styles-wrapper .project-intro .project-intro__title,
+.editor-styles-wrapper .project-intro .project-intro__tags,
+.editor-styles-wrapper .project-intro .project-intro__description {
+    min-width: 2ch;
+}
+
+.editor-styles-wrapper .project-intro [data-rich-text-placeholder] {
+    /*opacity: 0.5;*/
+}

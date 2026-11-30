@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/image-pair",
+  "title": "Image Pair",
+  "category": "taapr",
+  "icon": "format-gallery",
+  "description": "Two portrait images side by side, each with its own caption or credit line below.",
+  "keywords": ["image", "pair", "two", "diptych", "gallery", "caption", "credit"],
+  "textdomain": "taapr",
+  "attributes": {
+    "align": { "type": "string", "default": "full" },
+    "items": {
+      "type": "array",
+      "items": { "type": "object" },
+      "default": [
+        { "imageId": 0, "imageUrl": "", "imageAlt": "", "caption": "" },
+        { "imageId": 0, "imageUrl": "", "imageAlt": "", "caption": "" }
+      ]
+    }
+  },
+  "supports": {
+    "align": ["full"],
+    "anchor": true,
+    "html": false,
+    "color": { "background": true, "text": true }
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

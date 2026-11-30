@@ -1,0 +1,127 @@
+/*
+ * Bloque "Image Spread" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño de escritorio (lienzo de 1249 px de ancho), escaladas con vw.
+ * Solo había diseño de escritorio: tablet usa las mismas proporciones y móvil una columna (propuesta).
+ *   - fondo rgb(242, 239, 238), texto #373737, captions en gris
+ *   - dos fotos verticales iguales (≈ 0.815 = 570:700), ≈ 45.7vw de ancho cada una
+ *   - márgenes estrechos: ≈ 2.9vw a cada lado y 2.8vw entre columnas, 4.2vw arriba y ≈ 2.2vw bajo los captions
+ *   - caption a ≈ 1vw de su foto, alineado con el borde de la foto y del ancho de la foto (2 líneas)
+ *
+ *   div.image-spread
+ *     figure.image-spread__item                                  (x2)
+ *       div.image-spread__media > img.image-spread__image
+ *       figcaption.image-spread__caption
+ */
+
+/* ---------- Móvil (base): una columna ---------- */
+
+.image-spread {
+  --image-spread-font: "Jost", "Helvetica Neue", Arial, sans-serif;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 32px;
+  /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
+  margin: 0;
+  padding: 20px 20px 40px;
+  background-color: rgb(242 239 238);
+  color: #373737;
+}
+
+/* <figure> trae 40px de margen lateral por defecto: fuera */
+.image-spread .image-spread__item {
+  min-width: 0;
+  margin: 0;
+}
+
+/* La foto llena la caja y se recorta con object-fit: cover */
+.image-spread .image-spread__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 570 / 700;
+  overflow: hidden;
+  background: #d9d3cf; /* color mientras carga la imagen */
+}
+
+.image-spread .image-spread__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* Caption / crédito */
+.image-spread .image-spread__caption {
+  margin: 12px 0 0;
+  padding: 0;
+  font-family: var(--image-spread-font);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  text-align: left;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.image-spread .image-spread__caption a {
+  color: inherit;
+}
+
+/* ---------- Tablet (768px en adelante): dos columnas ---------- */
+
+@media (min-width: 768px) {
+  .image-spread {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.8vw;
+    row-gap: 0;
+    align-items: start;
+    padding: 4.2vw 2.8vw 2.2vw;
+  }
+
+  .image-spread .image-spread__caption {
+    margin-top: 1vw;
+    font-size: clamp(10px, 0.9vw, 14px);
+  }
+}
+
+/* ---------- Escritorio (992px en adelante) ---------- */
+
+@media (min-width: 992px) {
+  .image-spread .image-spread__caption {
+    font-size: clamp(11px, 0.8vw, 16px);
+  }
+}
+
+/* ---------- Editor ---------- */
+
+.editor-styles-wrapper .image-spread [data-rich-text-placeholder] {
+  opacity: 0.5;
+}
+
+.editor-styles-wrapper .image-spread .image-spread__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
+.editor-styles-wrapper .image-spread .image-spread__actions {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.editor-styles-wrapper .image-spread .image-spread__media:hover .image-spread__actions,
+.editor-styles-wrapper .image-spread .image-spread__actions:focus-within {
+  opacity: 1;
+}

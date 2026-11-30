@@ -1,0 +1,59 @@
+.media-full-cover {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    padding: 0;
+    margin: 50px 0px;
+    width: 100%;
+
+    .wp-block-column {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        width: 100%;
+
+        figure {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                aspect-ratio: 340 / 244;
+            }
+
+            .wp-element-caption {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: flex-start;
+                max-width: 485px;
+                font-family: var(--font-quasimoda-secondary);
+                font-style: normal;
+                font-weight: 400;
+                font-size: 10px;
+                line-height: 17px;
+                letter-spacing: 0.02em;
+                color: var(--color-dark-gray);
+                margin: 20px 40px 0px 40px;
+            }
+        }
+    }
+
+    h1,
+    .wp-block-post-title {
+        font-family: var(--font-headings);
+        font-style: normal;
+        font-weight: 400;
+        font-size: 34px;
+        line-height: 38px;
+        text-align: center;
+        letter-spacing: 0.01em;
+        color: var(--color-dark-gray);
+    }
+}

@@ -1,0 +1,403 @@
+/*
+ * Template "Archive Work". Mobile-first: los estilos base son los de móvil; 768px (tablet) y 992px (escritorio).
+ * Medidas tomadas del diseño de escritorio (lienzo de 1147 px de ancho), escaladas con vw.
+ * Solo había diseño de escritorio: móvil (2 columnas) y tablet (3 columnas) son una propuesta.
+ *   - fondo rgb(242, 239, 238), texto #373737
+ *   - cabecera alineada a 171px (14.9vw): "Our Work" ≈ 15px, título serif ≈ 30px a 2 líneas,
+ *     "Filter by category:" ≈ 14px y chips en mayúsculas ≈ 11px (el activo, relleno oscuro)
+ *   - cuadrícula de 10 columnas con tarjetas de 2 columnas (208px): 5 por fila; la fila siguiente
+ *     tiene 4 tarjetas centradas. Las fotos están alineadas por abajo y tienen 3 alturas
+ *     (320, 292 y 264px). Captions ≈ 13px a ≈ 17px de la foto, hasta 2 líneas.
+ *   - 12px entre columnas, 61px entre filas, 30px (2.62vw) de margen lateral
+ *
+ * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
+ * Se pueden cambiar con las variables --font-headings / --global--font-secondary.
+ */
+
+/* ---------- Móvil (base) ---------- */
+
+.archive-work {
+    padding: 150px 15px 300px 15px;
+}
+
+/* Cabecera */
+.archive-work .archive-work__intro {
+    margin-bottom: 75px;
+}
+
+.archive-work .archive-work__eyebrow {
+    display: inline-block;
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    margin: 0;
+}
+
+.archive-work .archive-work__title {
+    font-family: var(--font-headings);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    text-wrap: balance;
+    margin: 12px 0 0;
+    padding: 0;
+    
+}
+
+/* En móvil el título fluye solo; el salto de línea del diseño aparece desde tablet */
+.archive-work .archive-work__break {
+    display: none;
+}
+
+/* Filtro por categoría */
+.archive-work .archive-work__filter {
+    margin-top: 80px;
+}
+
+.archive-work .archive-work__filter-label {
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    align-items: flex-end;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    margin: 0;
+}
+
+.archive-work .archive-work__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.archive-work .archive-work__chip {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    max-width: min-content;
+    padding: 10px 13px 8px 13px;
+    border: 1px solid var(--color-dark-gray);
+    border-radius: 4px;
+    opacity: 0.5;
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--color-dark-gray);
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.archive-work .archive-work__chip:hover,
+.archive-work .archive-work__chip:focus-visible {
+    border-color: var(--color-dark-gray);
+    color: var(--color-dark-gray);
+}
+
+.archive-work .archive-work__chip.is-active {
+    opacity: 1;
+    border-color: var(--color-dark-gray);
+    background-color: var(--color-dark-gray);
+    color: var(--color-light-gray);
+
+    .btn-animate-chars__bg {
+        background-color: var(--color-light-gray);
+    }
+}
+
+.archive-work .archive-work__chip:hover,
+.archive-work .archive-work__chip:focus-visible {
+    opacity: 1;
+    border-color: var(--color-dark-gray);
+    background-color: var(--color-dark-gray);
+    color: var(--color-light-gray);
+
+    .btn-animate-chars__bg {
+        background-color: var(--color-light-gray);
+    }
+}
+
+
+
+/* Cuadrícula (móvil: 2 columnas) */
+.archive-work .archive-work__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 75px 10px;
+    align-items: end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.archive-work .archive-work__item {
+    min-width: 0;
+    margin: 0;
+}
+
+.archive-work .archive-work__card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.archive-work .archive-work__media {
+    display: block;
+    overflow: hidden;
+    background-color: #d9d3cf;
+    /* color mientras carga la imagen */
+}
+
+/* Tres alturas de foto (ancho 208px → 320, 292 y 264px de alto) */
+.archive-work .archive-work__item:nth-child(9n + 1) .archive-work__media,
+.archive-work .archive-work__item:nth-child(9n + 4) .archive-work__media,
+.archive-work .archive-work__item:nth-child(9n + 8) .archive-work__media {
+    aspect-ratio: 208 / 320;
+}
+
+.archive-work .archive-work__item:nth-child(9n + 2) .archive-work__media,
+.archive-work .archive-work__item:nth-child(9n + 5) .archive-work__media,
+.archive-work .archive-work__item:nth-child(9n + 6) .archive-work__media,
+.archive-work .archive-work__item:nth-child(9n + 9) .archive-work__media {
+    aspect-ratio: 208 / 292;
+}
+
+.archive-work .archive-work__item:nth-child(9n + 3) .archive-work__media,
+.archive-work .archive-work__item:nth-child(9n + 7) .archive-work__media {
+    aspect-ratio: 208 / 264;
+}
+
+.archive-work .archive-work__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+}
+
+.archive-work .archive-work__caption {
+    display: block;
+    font-family: var(--global--font-secondary);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    color: var(--color-dark-gray);
+    margin-top: 10px;
+}
+
+.archive-work .archive-work__card:hover .archive-work__caption,
+.archive-work .archive-work__card:focus-visible .archive-work__caption {
+    color: var(--color-dark-gray-hover);
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+}
+
+.archive-work .archive-work__empty {
+    margin: 0;
+    font-size: 16px;
+}
+
+/* Paginación */
+.archive-work .archive-work__pagination {
+    margin-top: 48px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.archive-work .archive-work__pagination .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.archive-work .archive-work__pagination a,
+.archive-work .archive-work__pagination .current {
+    color: inherit;
+    text-decoration: none;
+}
+
+.archive-work .archive-work__pagination .current {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.archive-work .archive-work__pagination .screen-reader-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    -webkit-clip-path: inset(50%);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Tablet (768px en adelante): 3 columnas ---------- */
+
+@media (min-width: 768px) {
+
+    .archive-work {
+        padding: 150px 40px 500px 40px;
+    }
+
+    .archive-work .archive-work__intro {
+        margin: 0px 0px 150px 0px;
+    }
+
+    .archive-work .archive-work__eyebrow {
+        font-size: 18px;
+        line-height: 28px;
+    }
+
+    .archive-work .archive-work__title {
+        font-size: 36px;
+        line-height: 47px;
+    }
+
+    .archive-work .archive-work__break {
+        display: inline;
+    }
+
+    .archive-work .archive-work__filter {
+        max-width: 640px;
+    }
+
+    .archive-work .archive-work__filter-label {
+        font-size: 18px;
+        line-height: 28px;
+    }
+
+    .archive-work .archive-work__chips {
+        margin-top: 25px;
+    }
+
+    .archive-work .archive-work__chip {
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .archive-work .archive-work__grid {
+        padding: 0px 60px 0px 60px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 56px 14px;
+        align-items: end;
+    }
+
+    .archive-work .archive-work__caption {
+        margin-top: 15px;
+        min-height: 3.2em;
+        /* reserva 2 líneas para que todas las fotos terminen a la misma altura */
+        font-size: 15px;
+        line-height: 20px;
+    }
+}
+
+/* ---------- Escritorio (992px en adelante): 10 columnas, fotos escalonadas ---------- */
+
+@media (min-width: 992px) {
+    .archive-work {
+        padding: 150px 40px 500px 40px;
+    }
+
+    .archive-work .archive-work__intro {
+        margin: 0px 12.3vw 150px 12.3vw;
+        /* 14.9vw desde el borde: 2.62vw del padding + 12.3vw */
+    }
+
+    .archive-work .archive-work__eyebrow {
+        font-size: 18px;
+        line-height: 28px;
+    }
+
+    .archive-work .archive-work__title {
+        font-size: 36px;
+        line-height: 47px;
+    }
+
+    .archive-work .archive-work__filter {
+        max-width: 62vw;
+        margin-top: 4.3vw;
+    }
+
+    .archive-work .archive-work__filter-label {
+        font-size: 18px;
+        line-height: 28px;
+    }
+
+    .archive-work .archive-work__chips {
+        margin-top: 25px;
+    }
+
+    .archive-work .archive-work__chip {
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    /* Cada tarjeta ocupa 2 de 10 columnas: 5 por fila */
+    .archive-work .archive-work__grid {
+        padding: 0px 0px 0px 0px;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 4.4vw 1.02vw;
+        align-items: end;
+        /* fotos alineadas por abajo */
+    }
+
+    .archive-work .archive-work__item {
+        grid-column: span 2;
+    }
+
+    /* Ciclo de 9 tarjetas: una fila de 5 y otra de 4 centrada (empieza en la columna 2) */
+    .archive-work .archive-work__item:nth-child(9n + 1) {
+        grid-column: 1 / span 2;
+    }
+
+    .archive-work .archive-work__item:nth-child(9n + 6) {
+        grid-column: 2 / span 2;
+    }
+
+    /* Tres alturas de foto (ancho 208px → 320, 292 y 264px de alto) */
+    .archive-work .archive-work__item:nth-child(9n + 1) .archive-work__media,
+    .archive-work .archive-work__item:nth-child(9n + 4) .archive-work__media,
+    .archive-work .archive-work__item:nth-child(9n + 8) .archive-work__media {
+        aspect-ratio: 208 / 320;
+    }
+
+    .archive-work .archive-work__item:nth-child(9n + 2) .archive-work__media,
+    .archive-work .archive-work__item:nth-child(9n + 5) .archive-work__media,
+    .archive-work .archive-work__item:nth-child(9n + 6) .archive-work__media,
+    .archive-work .archive-work__item:nth-child(9n + 9) .archive-work__media {
+        aspect-ratio: 208 / 292;
+    }
+
+    .archive-work .archive-work__item:nth-child(9n + 3) .archive-work__media,
+    .archive-work .archive-work__item:nth-child(9n + 7) .archive-work__media {
+        aspect-ratio: 208 / 264;
+    }
+
+    .archive-work .archive-work__caption {
+        margin-top: 15px;
+        min-height: 2.5em;
+        font-size: 15px;
+        line-height: 20px;
+    }
+}

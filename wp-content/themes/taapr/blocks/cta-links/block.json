@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/cta-links",
+  "title": "CTA with Links",
+  "category": "taapr",
+  "icon": "megaphone",
+  "description": "Centered call to action: a large serif title, a short description and a row of text links with arrows, over a soft background that fades into a cool blue-gray at the bottom.",
+  "keywords": [
+    "cta",
+    "call to action",
+    "contact",
+    "links",
+    "title",
+    "banner",
+    "work together"
+  ],
+  "textdomain": "taapr",
+  "attributes": {
+    "isPreview": {
+      "type": "boolean",
+      "default": false
+    },
+    "align": {
+      "type": "string",
+      "default": "full"
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "titleLevel": {
+      "type": "number",
+      "default": 2
+    },
+    "description": {
+      "type": "string",
+      "default": ""
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": [
+        {
+          "label": "New business",
+          "url": "",
+          "newTab": false
+        },
+        {
+          "label": "Collaborations",
+          "url": "",
+          "newTab": false
+        },
+        {
+          "label": "Special projects",
+          "url": "",
+          "newTab": false
+        }
+      ]
+    }
+  },
+  "supports": {
+    "align": [
+      "full"
+    ],
+    "anchor": true,
+    "html": false,
+    "color": {
+      "text": true
+    }
+  },
+  "example": {
+    "attributes": {
+      "isPreview": true
+    },
+    "viewportWidth": 1440
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}

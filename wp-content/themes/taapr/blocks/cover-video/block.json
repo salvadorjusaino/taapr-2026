@@ -1,0 +1,38 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "taapr/cover-video",
+    "title": "Cover video",
+    "category": "design",
+    "icon": "format-video",
+    "description": "Bloque tipo Cover con video de fondo (MP4 de Medios o HLS de Bunny).",
+    "attributes": {
+        "videoUrl": {
+            "type": "string",
+            "default": ""
+        },
+        "videoId": {
+            "type": "number"
+        },
+        "posterUrl": {
+            "type": "string",
+            "default": ""
+        },
+        "posterId": {
+            "type": "number"
+        },
+        "autoplay": {
+            "type": "boolean",
+            "default": true
+        },
+        "dim": {
+            "type": "number",
+            "default": 30
+        }
+    },
+    "supports": {
+        "html": false
+    },
+    "editorScript": "file:./editor.js",
+    "render": "file:./render.php"
+}

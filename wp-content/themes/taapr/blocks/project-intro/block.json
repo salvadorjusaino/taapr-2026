@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "taapr/project-intro",
+  "title": "Project Intro",
+  "category": "taapr",
+  "icon": "text-page",
+  "description": "Centered project introduction: a serif title, a short list of uppercase tags and a descriptive paragraph on a soft background.",
+  "keywords": [
+    "project",
+    "intro",
+    "title",
+    "tags",
+    "description",
+    "case study",
+    "text"
+  ],
+  "textdomain": "taapr",
+  "attributes": {
+    "isPreview": {
+      "type": "boolean",
+      "default": false
+    },
+    "align": {
+      "type": "string",
+      "default": "full"
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "titleLevel": {
+      "type": "number",
+      "default": 2
+    },
+    "titleUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "titleNewTab": {
+      "type": "boolean",
+      "default": false
+    },
+    "tags": {
+      "type": "string",
+      "default": ""
+    },
+    "description": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "align": [
+      "full"
+    ],
+    "anchor": true,
+    "html": false,
+    "color": {
+      "background": true,
+      "text": true
+    }
+  },
+  "example": {
+    "attributes": {
+      "isPreview": true
+    },
+    "viewportWidth": 1440
+  },
+  "editorScript": "file:./editor.js",
+  "style": "file:./style.css",
+  "render": "file:./render.php"
+}
