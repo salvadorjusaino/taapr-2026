@@ -1,286 +1,272 @@
-/**
- * Bloque "Project Collage" (JS plano, sin build: usa los globales wp.*).
- *
- * Bloque DINÁMICO: el HTML del front-end lo genera render.php (ver block.json -> "render").
- * Aquí solo vive la interfaz del editor; save() devuelve null y las imágenes se guardan
- * en el atributo "items", que siempre tiene tres elementos (uno por posición del diseño):
- *   1 = horizontal (izquierda) · 2 = vertical (derecha) · 3 = horizontal grande (abajo)
- *
- * Estructura que pinta render.php (y que imita el editor):
- *   div.project-collage
- *     div.project-collage__intro
- *       h2.project-collage__title   (puede ser un enlace a un post: a.project-collage__title-link)
- *       p.project-collage__tags             (una etiqueta por línea: Shift + Enter)
- *       p.project-collage__description
- *     figure.project-collage__item.project-collage__item--1 | --2 | --3
- *       div.project-collage__media > img.project-collage__image
- *       figcaption.project-collage__caption
- */
-(function (wp) {
-	const { registerBlockType } = wp.blocks;
-	const { useBlockProps, RichText, InspectorControls, MediaUpload, MediaUploadCheck, URLInput } = wp.blockEditor;
-	const { Button, PanelBody, SelectControl, TextControl, ToggleControl, BaseControl } = wp.components;
-	const { createElement: el } = wp.element;
-	const { __ } = wp.i18n;
+( function ( wp ) {
+	'use strict';
 
-	// Ruta de pattern.jpg: está junto a este editor.js. Se saca de la URL del propio script
-	// (document.currentScript, o por el id que WordPress da a la etiqueta <script>, o buscándola por ruta).
-	function getScriptSrc() {
-		if (document.currentScript && document.currentScript.src) {
-			return document.currentScript.src;
-		}
-		const byId = document.getElementById('media-project-collage-editor-script-js');
-		if (byId && byId.src) {
-			return byId.src;
-		}
-		const found = Array.prototype.slice.call(document.scripts).filter(function (s) {
-			return s.src && s.src.indexOf('/project-collage/editor.js') > -1;
-		})[0];
-		return found ? found.src : '';
+	var el = wp.element.createElement;
+	var Fragment = wp.element.Fragment;
+	var __ = wp.i18n.__;
+	var be = wp.blockEditor;
+	var c = wp.components;
+
+	// One item per position: 1 wide (left), 2 tall (right), 3 large wide (bottom).
+	var ITEM_COUNT = 3;
+	var TEXT_FORMATS = [ 'core/bold', 'core/italic', 'core/link' ];
+	var CENTER = { x: 0.5, y: 0.5 };
+	var NO_MEDIA = { imageId: 0, imageUrl: '', imageAlt: '', videoId: 0, videoUrl: '', focalPoint: CENTER };
+
+	function spacer() {
+		return el( 'div', { className: 'project-collage-editor__spacer' } );
 	}
-	const SCRIPT_SRC = getScriptSrc();
-	const PREVIEW_URL = SCRIPT_SRC ? SCRIPT_SRC.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + 'pattern.jpg' : '';
 
-	const ITEM_COUNT = 3;
-	const EMPTY_ITEM = { imageId: 0, imageUrl: '', imageAlt: '', caption: '' };
-	const TEXT_FORMATS = ['core/bold', 'core/italic', 'core/link'];
+	// Line drawing of a picture, while there is no image or video.
+	function placeholderIcon() {
+		return el( c.SVG, { className: 'project-collage-editor__icon', viewBox: '0 0 118 92', 'aria-hidden': true, focusable: false },
+			el( c.Path, { d: 'M10 2h98a8 8 0 0 1 8 8v72a8 8 0 0 1-8 8H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8Z' } ),
+			el( c.Path, { d: 'M44 31a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' } ),
+			el( c.Path, { d: 'M11 81 44 48l23 23 15-15 27 25' } )
+		);
+	}
 
-	console.log("🔥 ~ TEXT_FORMATS:", TEXT_FORMATS);
+	function isVideo( media ) {
+		return media.type === 'video' || String( media.mime || media.mime_type || '' ).indexOf( 'video/' ) === 0;
+	}
 
-	registerBlockType('taapr/project-collage', {
-		edit: function Edit(props) {
-			// Vista previa del insertador (ver "example" en block.json): se muestra pattern.jpg tal cual
-			if (props.attributes.isPreview) {
-				return el(
-					'div',
-					useBlockProps({ className: 'is-inserter-preview' }),
-					el('img', { src: PREVIEW_URL, alt: '', style: { display: 'block', width: '100%', height: 'auto' } })
-				);
-			}
+	// The video in the editor stays still and plays while the mouse is over it.
+	function playVideo( event ) {
+		var video = event.currentTarget.querySelector( 'video' );
+		var played = video && video.paused && video.play();
+		if ( played && played.catch ) { played.catch( function () {} ); }
+	}
+	function pauseVideo( event ) {
+		var video = event.currentTarget.querySelector( 'video' );
+		if ( video ) { video.pause(); }
+	}
 
-			const { attributes, setAttributes } = props;
-			const blockProps = useBlockProps({ className: 'project-collage' });
-			const level = [1, 2, 3, 4, 5, 6].indexOf(attributes.titleLevel) > -1 ? attributes.titleLevel : 2;
+	function pillButton( label, onClick ) {
+		return el( 'button', { type: 'button', className: 'project-collage-editor__button', onClick: onClick }, label );
+	}
 
-			// Siempre tres elementos, aunque el atributo guardado tenga menos
-			const saved = attributes.items || [];
-			const items = [];
-			for (let i = 0; i < ITEM_COUNT; i++) {
-				items.push(Object.assign({}, EMPTY_ITEM, saved[i]));
-			}
+	function picker( types, value, onSelect, label ) {
+		return el( be.MediaUploadCheck, null, el( be.MediaUpload, {
+			onSelect: onSelect,
+			allowedTypes: types,
+			value: value || undefined,
+			render: function ( obj ) { return pillButton( label, obj.open ); },
+		} ) );
+	}
 
-			// Cambia solo un elemento y conserva los otros tal cual
-			function updateItem(index, changes) {
-				setAttributes({
-					items: items.map(function (item, i) {
-						return i === index ? Object.assign({}, item, changes) : item;
-					}),
-				});
-			}
+	function Edit( props ) {
+		var a = props.attributes;
+		var set = props.setAttributes;
+		var level = [ 1, 2, 3, 4, 5, 6 ].indexOf( a.titleLevel ) > -1 ? a.titleLevel : 2;
+		var blockProps = be.useBlockProps( { className: 'project-collage' } );
 
-			function selectImage(index) {
-				return function (media) {
-					updateItem(index, {
-						imageId: media.id,
-						imageUrl: media.url,
-						imageAlt: media.alt || '',
-					});
-				};
-			}
+		// Inserter preview: show the design image instead of the live block.
+		if ( a.isPreview ) {
+			var url = window.projectCollageBlock && window.projectCollageBlock.previewUrl;
+			return url ? el( 'img', { src: url, alt: '', className: 'project-collage-editor__preview' } ) : null;
+		}
 
-			// Envuelve un botón con el selector de la biblioteca de medios
-			function mediaUpload(item, index, renderButton) {
-				return el(
-					MediaUploadCheck,
-					null,
-					el(MediaUpload, {
-						onSelect: selectImage(index),
-						allowedTypes: ['image'],
-						value: item.imageId || undefined,
-						render: function (obj) {
-							return renderButton(obj.open);
-						},
-					})
-				);
-			}
+		// Always three items. Blocks saved before the video option have no video fields.
+		var saved = a.items || [];
+		var items = [];
+		for ( var i = 0; i < ITEM_COUNT; i++ ) {
+			items.push( Object.assign( { caption: '' }, NO_MEDIA, saved[ i ] ) );
+		}
 
-			function renderMedia(item, index) {
-				// Sin imagen: marcador con el botón para elegirla
-				if (!item.imageUrl) {
-					return el(
-						'div',
-						{ className: 'project-collage__media' },
-						el(
-							'div',
-							{ className: 'project-collage__placeholder' },
-							mediaUpload(item, index, function (open) {
-								return el(Button, { variant: 'primary', onClick: open }, __('Choose image', 'taapr'));
-							})
-						)
-					);
-				}
+		function update( index, changes ) {
+			set( {
+				items: items.map( function ( item, n ) {
+					return n === index ? Object.assign( {}, item, changes ) : item;
+				} ),
+			} );
+		}
 
-				// Con imagen: botones para cambiarla o quitarla (aparecen al pasar el ratón)
-				return el(
-					'div',
-					{ className: 'project-collage__media' },
-					el('img', { className: 'project-collage__image', src: item.imageUrl, alt: item.imageAlt }),
-					el(
-						'div',
-						{ className: 'project-collage__actions' },
-						mediaUpload(item, index, function (open) {
-							return el(Button, { variant: 'secondary', size: 'small', onClick: open }, __('Replace image', 'taapr'));
-						}),
-						el(
-							Button,
-							{
-								variant: 'secondary',
-								size: 'small',
-								isDestructive: true,
-								onClick: function () {
-									updateItem(index, { imageId: 0, imageUrl: '', imageAlt: '' });
-								},
-							},
-							__('Remove', 'taapr')
-						)
-					)
-				);
-			}
+		// An image replaces everything. A video keeps the image, which becomes its cover.
+		function selectMedia( index, media ) {
+			if ( ! media || ! media.url ) { return; }
+			update( index, isVideo( media )
+				? { videoId: media.id || 0, videoUrl: media.url, focalPoint: CENTER }
+				: Object.assign( {}, NO_MEDIA, { imageId: media.id || 0, imageUrl: media.url, imageAlt: media.alt || '' } ) );
+		}
 
-			return el(
-				'div',
-				blockProps,
-				el(
-					InspectorControls,
-					null,
-					el(
-						PanelBody,
-						{ title: __('Title', 'taapr'), initialOpen: true },
-						el(SelectControl, {
-							label: __('Heading level', 'taapr'),
-							help: __('Use the level that fits the page outline (usually H2).', 'taapr'),
-							value: String(level),
-							options: [1, 2, 3, 4, 5, 6].map(function (n) {
-								return { label: 'H' + n, value: String(n) };
-							}),
-							onChange: function (value) {
-								setAttributes({ titleLevel: parseInt(value, 10) });
-							},
-						}),
-						// Enlace del título: se busca un post/página por su nombre o se pega una URL
-						el(
-							BaseControl,
-							{
-								label: __('Title link', 'taapr'),
-								id: 'project-collage-title-url',
-								help: __('Search for a post or page, or paste a URL.', 'taapr'),
-							},
-							el(URLInput, {
-								value: attributes.titleUrl || '',
-								onChange: function (value) {
-									setAttributes({ titleUrl: value });
-								},
-							})
-						),
-						attributes.titleUrl
-							? el(ToggleControl, {
-								label: __('Open in new tab', 'taapr'),
-								checked: !!attributes.titleNewTab,
-								onChange: function (value) {
-									setAttributes({ titleNewTab: !!value });
-								},
-							})
-							: null,
-						attributes.titleUrl
-							? el(
-								Button,
-								{
-									variant: 'link',
-									isDestructive: true,
-									onClick: function () {
-										setAttributes({ titleUrl: '', titleNewTab: false });
-									},
-								},
-								__('Remove link', 'taapr')
-							)
-							: null
-					),
-					items.map(function (item, index) {
-						return el(
-							PanelBody,
-							{
-								key: index,
-								title: __('Image', 'taapr') + ' ' + (index + 1),
-								initialOpen: false,
-							},
-							el(TextControl, {
-								label: __('Alt text', 'taapr'),
-								help: __('Describes the image for screen readers.', 'taapr'),
-								value: item.imageAlt,
-								onChange: function (value) {
-									updateItem(index, { imageAlt: value });
-								},
-							})
-						);
-					})
-				),
-				el(
-					'div',
-					{ className: 'project-collage__intro' },
-					el(RichText, {
-						tagName: 'h' + level,
-						className: 'project-collage__title' + (attributes.titleUrl ? ' has-link' : ''),
-						value: attributes.title,
-						onChange: function (value) {
-							setAttributes({ title: value });
-						},
-						placeholder: __('Project title', 'taapr'),
-						allowedFormats: ['core/italic'],
-					}),
-					el(RichText, {
-						tagName: 'p',
-						className: 'project-collage__tags',
-						value: attributes.tags,
-						onChange: function (value) {
-							setAttributes({ tags: value });
-						},
-						placeholder: __('Tags, one per line (Shift + Enter)', 'taapr'),
-						allowedFormats: [],
-					}),
-					el(RichText, {
-						tagName: 'p',
-						className: 'project-collage__description',
-						value: attributes.description,
-						onChange: function (value) {
-							setAttributes({ description: value });
-						},
-						placeholder: __('Write a short description of the project…', 'taapr'),
-						allowedFormats: TEXT_FORMATS,
-					})
-				),
-				items.map(function (item, index) {
-					return el(
-						'figure',
-						{ key: index, className: 'project-collage__item project-collage__item--' + (index + 1) },
-						renderMedia(item, index),
-						el(RichText, {
-							tagName: 'figcaption',
-							className: 'project-collage__caption',
-							value: item.caption,
-							onChange: function (value) {
-								updateItem(index, { caption: value });
-							},
-							placeholder: __('Caption or mention - Author’s credit', 'taapr'),
-							allowedFormats: TEXT_FORMATS,
-						})
-					);
-				})
+		function mediaButtons( item, index ) {
+			var hasMedia = !! ( item.videoUrl || item.imageUrl );
+			return el( Fragment, null,
+				picker( [ 'image', 'video' ], item.videoId || item.imageId, function ( media ) { selectMedia( index, media ); }, hasMedia
+					? __( 'Replace image or video', 'taapr' )
+					: __( 'Select image or video', 'taapr' ) ),
+				hasMedia ? pillButton( __( 'Remove', 'taapr' ), function () { update( index, NO_MEDIA ); } ) : null
 			);
-		},
+		}
 
-		// Bloque dinámico: no se guarda HTML, lo genera render.php
-		save: function Save() {
+		// Image shown while the video loads, or if it can't play.
+		function coverSettings( item, index ) {
+			return el(
+				c.BaseControl,
+				{
+					label: __( 'Cover image', 'taapr' ),
+					help: __( 'Shown while the video loads, or if the device does not play it.', 'taapr' ),
+					__nextHasNoMarginBottom: true,
+				},
+				item.imageUrl ? el( 'img', { src: item.imageUrl, alt: '', className: 'project-collage-editor__cover' } ) : null,
+				el( 'div', { className: 'project-collage-editor__row' },
+					picker( [ 'image' ], item.imageId, function ( media ) {
+						if ( media && media.url ) {
+							update( index, { imageId: media.id || 0, imageUrl: media.url, imageAlt: media.alt || '' } );
+						}
+					}, item.imageUrl ? __( 'Replace cover', 'taapr' ) : __( 'Add cover', 'taapr' ) ),
+					item.imageUrl ? pillButton( __( 'Remove cover', 'taapr' ), function () {
+						update( index, { imageId: 0, imageUrl: '', imageAlt: '' } );
+					} ) : null
+				)
+			);
+		}
+
+		function mediaPanel( item, index ) {
+			var hasMedia = !! ( item.videoUrl || item.imageUrl );
+			return el(
+				c.PanelBody,
+				{ key: index, title: __( 'Image or video', 'taapr' ) + ' ' + ( index + 1 ), initialOpen: false },
+				el( 'div', { className: 'project-collage-editor__row' }, mediaButtons( item, index ) ),
+				hasMedia ? el( Fragment, null,
+					spacer(),
+					el( c.FocalPointPicker, {
+						label: __( 'Focal point', 'taapr' ),
+						help: __( 'The part that stays visible when the image is cropped.', 'taapr' ),
+						url: item.videoUrl || item.imageUrl,
+						value: item.focalPoint || CENTER,
+						onChange: function ( v ) { update( index, { focalPoint: v } ); },
+						__nextHasNoMarginBottom: true,
+					} ),
+					spacer(),
+					item.videoUrl ? coverSettings( item, index ) : el( c.TextControl, {
+						label: __( 'Alt text', 'taapr' ),
+						help: __( 'Describes the image for screen readers.', 'taapr' ),
+						value: item.imageAlt || '',
+						onChange: function ( v ) { update( index, { imageAlt: v } ); },
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+					} )
+				) : null
+			);
+		}
+
+		function figure( item, index ) {
+			var focal = item.focalPoint || CENTER;
+			var hasMedia = !! ( item.videoUrl || item.imageUrl );
+			return el( 'figure', { key: index, className: 'project-collage__item project-collage__item--' + ( index + 1 ) },
+				el( 'div', {
+					className: 'project-collage__media' + ( hasMedia ? '' : ' is-empty' ),
+					style: { '--project-collage-pos': ( focal.x * 100 ) + '% ' + ( focal.y * 100 ) + '%' },
+					onMouseMove: playVideo,
+					onMouseLeave: pauseVideo,
+				},
+					item.imageUrl ? el( 'img', { className: 'project-collage__image', src: item.imageUrl, alt: '' } ) : null,
+					item.videoUrl ? el( 'video', {
+						key: item.videoUrl,
+						className: 'project-collage__video',
+						src: item.videoUrl + '#t=0.001',
+						muted: true,
+						loop: true,
+						playsInline: true,
+						preload: 'metadata',
+					} ) : null,
+					el( 'div', { className: 'project-collage-editor__media' },
+						hasMedia ? null : placeholderIcon(),
+						mediaButtons( item, index )
+					)
+				),
+				el( be.RichText, {
+					tagName: 'figcaption',
+					className: 'project-collage__caption',
+					value: item.caption || '',
+					allowedFormats: TEXT_FORMATS,
+					placeholder: __( 'Caption or mention - Author’s credit', 'taapr' ),
+					onChange: function ( v ) { update( index, { caption: v } ); },
+				} )
+			);
+		}
+
+		function titlePanel() {
+			return el(
+				c.PanelBody,
+				{ title: __( 'Title', 'taapr' ), initialOpen: true },
+				el( c.SelectControl, {
+					label: __( 'Heading level', 'taapr' ),
+					help: __( 'Use the level that fits the page outline (usually H2).', 'taapr' ),
+					value: String( level ),
+					options: [ 1, 2, 3, 4, 5, 6 ].map( function ( n ) { return { label: 'H' + n, value: String( n ) }; } ),
+					onChange: function ( v ) { set( { titleLevel: parseInt( v, 10 ) } ); },
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
+				} ),
+				spacer(),
+				el(
+					c.BaseControl,
+					{
+						label: __( 'Title link', 'taapr' ),
+						help: __( 'Search for a post or page, or paste a URL. Empty: the title has no link.', 'taapr' ),
+						className: 'project-collage-editor__url',
+						__nextHasNoMarginBottom: true,
+					},
+					el( be.URLInput, {
+						value: a.titleUrl || '',
+						onChange: function ( v ) { set( { titleUrl: v } ); },
+						placeholder: __( 'Search or paste URL', 'taapr' ),
+						isFullWidth: true,
+						__nextHasNoMarginBottom: true,
+					} )
+				),
+				a.titleUrl ? el( Fragment, null,
+					spacer(),
+					el( c.ToggleControl, {
+						label: __( 'Open in new tab', 'taapr' ),
+						checked: !! a.titleNewTab,
+						onChange: function ( v ) { set( { titleNewTab: !! v } ); },
+						__nextHasNoMarginBottom: true,
+					} ),
+					spacer(),
+					pillButton( __( 'Remove link', 'taapr' ), function () { set( { titleUrl: '', titleNewTab: false } ); } )
+				) : null
+			);
+		}
+
+		function textField( tag, name, className, formats, placeholder ) {
+			return el( be.RichText, {
+				tagName: tag,
+				className: 'project-collage__' + className,
+				value: a[ name ] || '',
+				allowedFormats: formats,
+				placeholder: placeholder,
+				onChange: function ( v ) {
+					var change = {};
+					change[ name ] = v;
+					set( change );
+				},
+			} );
+		}
+
+		return el(
+			Fragment,
+			null,
+			el( be.InspectorControls, null, titlePanel(), items.map( mediaPanel ) ),
+			el( 'div', blockProps,
+				el( 'div', { className: 'project-collage__intro' },
+					textField( 'h' + level, 'title', 'title', [ 'core/italic' ], __( 'Project title', 'taapr' ) ),
+					textField( 'p', 'tags', 'tags', [], __( 'Tags, one per line', 'taapr' ) ),
+					textField( 'p', 'description', 'description', TEXT_FORMATS, __( 'Write a short description of the project…', 'taapr' ) )
+				),
+				items.map( figure )
+			)
+		);
+	}
+
+	wp.blocks.registerBlockType( 'taapr/project-collage', {
+		edit: Edit,
+
+		// Dynamic block: markup comes from render.php.
+		save: function () {
 			return null;
 		},
-	});
-})(window.wp);
+	} );
+} )( window.wp );

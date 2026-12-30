@@ -1,0 +1,90 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/snap-image-text",
+	"version": "1.3.0",
+	"title": "Snap image with text",
+	"category": "media",
+	"icon": "cover-image",
+	"description": "One full-screen image or video with a headline of several lines, an optional text and links with arrows. The page scroll stops on it, as in Snap panels.",
+	"keywords": [ "taapr", "snap", "scroll", "image", "video", "links" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "From Washington to Hong Kong.<br>Paris to Doha.<br>Accra to Los Angeles."
+		},
+		"headingLevel": {
+			"type": "number",
+			"default": 2
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"titleSize": {
+			"type": "string",
+			"enum": [ "small", "large" ],
+			"default": "small"
+		},
+		"textColor": {
+			"type": "string",
+			"enum": [ "white", "dark" ],
+			"default": "white"
+		},
+		"links": {
+			"type": "array",
+			"default": [
+				{ "label": "Email", "url": "", "newTab": false },
+				{ "label": "Instagram", "url": "", "newTab": true },
+				{ "label": "LinkedIn", "url": "", "newTab": true }
+			]
+		},
+		"imageId": {
+			"type": "number",
+			"default": 0
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"videoId": {
+			"type": "number",
+			"default": 0
+		},
+		"videoUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"focalPoint": {
+			"type": "object",
+			"default": { "x": 0.5, "y": 0.5 }
+		},
+		"overlay": {
+			"type": "number",
+			"default": 40
+		},
+		"preview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "snap-image-text-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
+}

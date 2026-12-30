@@ -1,52 +1,36 @@
 {
-    "$schema": "https://schemas.wp.org/trunk/block.json",
-    "apiVersion": 3,
-    "name": "taapr/full-image",
-    "title": "Full-Width Image",
-    "category": "taapr",
-    "icon": "format-image",
-    "description": "A full-width image, cropped to cover its frame, with an optional caption or credit line below.",
-    "keywords": [
-        "image",
-        "full width",
-        "cover",
-        "caption",
-        "credit",
-        "figure"
-    ],
-    "textdomain": "taapr",
-    "attributes": {
-        "align": {
-            "type": "string",
-            "default": "full"
-        },
-        "imageId": {
-            "type": "number"
-        },
-        "imageUrl": {
-            "type": "string"
-        },
-        "imageAlt": {
-            "type": "string",
-            "default": ""
-        },
-        "caption": {
-            "type": "string",
-            "default": ""
-        }
-    },
-    "supports": {
-        "align": [
-            "full"
-        ],
-        "anchor": true,
-        "html": false,
-        "color": {
-            "background": true,
-            "text": true
-        }
-    },
-    "editorScript": "file:./editor.js",
-    "style": "file:./style.css",
-    "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/full-image",
+	"version": "1.1.2",
+	"title": "Full-Width Image",
+	"category": "taapr",
+	"icon": "format-image",
+	"description": "A full-width image or video, cropped to cover its frame, with an optional caption or credit line below.",
+	"keywords": [ "image", "video", "full width", "cover", "caption", "credit", "figure" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"imageId": { "type": "number" },
+		"imageUrl": { "type": "string" },
+		"imageAlt": { "type": "string", "default": "" },
+		"videoId": { "type": "number" },
+		"videoUrl": { "type": "string" },
+		"focalPoint": { "type": "object", "default": { "x": 0.5, "y": 0.5 } },
+		"caption": { "type": "string", "default": "Caption or mention - Author’s credit" },
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-full-image-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

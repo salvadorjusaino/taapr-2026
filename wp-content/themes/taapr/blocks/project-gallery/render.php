@@ -1,167 +1,178 @@
 <?php
 /**
- * Render del bloque "Project Gallery" (se carga desde block.json -> "render").
+ * Front-end render for the "taapr/project-gallery" block.
  *
- * Variables que WordPress pone disponibles aquí:
- *   $attributes (array)    atributos: title, titleLevel, tags, description, items (imageId, imageUrl, imageAlt, caption, orientation)
- *   $content    (string)   contenido interno (este bloque no tiene InnerBlocks)
- *   $block      (WP_Block) instancia del bloque
+ * Project name (with an optional link), services and text, above a row of images or videos.
+ * All of them share one height. Each one is "portrait" (tall) or "landscape" (wide), with a caption below.
+ * initParallaxSlider() (theme main.js) makes the row an infinite drag slider, with parallax and custom cursor.
+ * initBackgroundVideos() (theme main.js) plays the videos while they are on screen.
+ * Without JavaScript the row scrolls sideways.
+ *
+ * @var array    $attributes Block attributes.
+ * @var string   $content    Inner content (unused, dynamic block).
+ * @var WP_Block $block      Block instance.
  */
 
-$title_level = isset( $attributes['titleLevel'] ) ? absint( $attributes['titleLevel'] ) : 2;
-if ( $title_level < 1 || $title_level > 6 ) {
-	$title_level = 2;
-}
+defined( 'ABSPATH' ) || exit;
 
-// Formato básico que permite el editor en cada campo.
-$allowed_title_tags = array(
-	'em' => array(),
-	'i'  => array(),
-);
-$allowed_tags_tags  = array(
-	'br' => array(),
-);
-$allowed_text_tags  = array(
+$allowed = array(
+	'br'     => array(),
+	'strong' => array(),
+	'em'     => array(),
 	'a'      => array(
 		'href'   => true,
 		'target' => true,
 		'rel'    => true,
 	),
-	'strong' => array(),
-	'b'      => array(),
-	'em'     => array(),
-	'i'      => array(),
-	'br'     => array(),
 );
 
-$title_url   = isset( $attributes['titleUrl'] ) ? esc_url( $attributes['titleUrl'] ) : '';
-$title_new   = ! empty( $attributes['titleNewTab'] );
-$title       = isset( $attributes['title'] ) ? wp_kses( $attributes['title'], $allowed_title_tags ) : '';
-$tags        = isset( $attributes['tags'] ) ? wp_kses( $attributes['tags'], $allowed_tags_tags ) : '';
-$description = isset( $attributes['description'] ) ? wp_kses( $attributes['description'], $allowed_text_tags ) : '';
-$items       = ( isset( $attributes['items'] ) && is_array( $attributes['items'] ) ) ? $attributes['items'] : array();
+// Clean text, or an empty string if it has no words.
+$clean = function ( $value, $tags ) {
+	$value = trim( wp_kses( is_string( $value ) ? $value : '', $tags ) );
+	return '' !== trim( wp_strip_all_tags( $value ) ) ? $value : '';
+};
 
-$has_title       = ( '' !== trim( wp_strip_all_tags( $title ) ) );
-$has_tags        = ( '' !== trim( wp_strip_all_tags( $tags ) ) );
-$has_description = ( '' !== trim( wp_strip_all_tags( $description ) ) );
-$has_intro       = ( $has_title || $has_tags || $has_description );
+$title = $clean( $attributes['title'] ?? '', array( 'br' => array() ) );
+$tags  = $clean( $attributes['tags'] ?? '', array( 'br' => array() ) );
+$text  = $clean( $attributes['text'] ?? '', $allowed );
 
-$figures = '';
-
-foreach ( $items as $item ) {
-	if ( ! is_array( $item ) ) {
-		continue;
-	}
-
-	$image_id    = isset( $item['imageId'] ) ? absint( $item['imageId'] ) : 0;
-	$image_url   = isset( $item['imageUrl'] ) ? $item['imageUrl'] : '';
-	$image_alt   = isset( $item['imageAlt'] ) ? $item['imageAlt'] : '';
-	$image_width  = $image_id ? wp_get_attachment_metadata( $image_id )['width'] : 0;
-	$image_height = $image_id ? wp_get_attachment_metadata( $image_id )['height'] : 0;
-
-	$caption     = isset( $item['caption'] ) ? wp_kses( $item['caption'], $allowed_text_tags ) : '';
-	$orientation = ( isset( $item['orientation'] ) && 'portrait' === $item['orientation'] ) ? 'portrait' : 'landscape';
-
-	// Imagen: con el ID se usa la imagen de la biblioteca (trae srcset y sizes); si no, la URL guardada.
-	$image_html = '';
-	if ( $image_id ) {
-		$image_html = wp_get_attachment_image(
-			$image_id,
-			'full',
-			false,
-			array(
-				'class'   => 'project-gallery__image',
-				'alt'     => $image_alt,
-				'sizes'   => ( 'portrait' === $orientation )
-					? '(max-width: 767px) 60vw, 23vw'
-					: '(max-width: 767px) 87vw, 49vw',
-				'loading' => 'lazy',
-			)
-		);
-
-		$image_html = sprintf(
-			'<img class="project-gallery__image" width="%s" height="%s" src="%s" alt="%s" loading="lazy" />',
-			esc_attr( $image_width ),
-			esc_attr( $image_height ),
-			esc_url( $image_url ),
-			esc_attr( $image_alt )
-		);
-	}
-	if ( ! $image_html && $image_url ) {
-		$image_html = sprintf(
-			'<img class="project-gallery__image" src="%s" alt="%s" loading="lazy" />',
-			esc_url( $image_url ),
-			esc_attr( $image_alt )
-		);
-	}
-
-	$has_caption = ( '' !== trim( wp_strip_all_tags( $caption ) ) );
-
-	// Un elemento sin imagen ni caption no se pinta.
-	if ( ! $image_html && ! $has_caption ) {
-		continue;
-	}
-
-	ob_start();
-	?>
-	<div class="swiper-slide">
-		<figure class="project-gallery__item is-<?php echo esc_attr( $orientation ); ?>">
-			<?php if ( $image_html ) : ?>
-				<div class="project-gallery__media">
-					<?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( $has_caption ) : ?>
-				<figcaption class="project-gallery__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></figcaption>
-			<?php endif; ?>
-		</figure>
-	</div>
-	<?php
-	$figures .= ob_get_clean();
+// Link of the title: a page of the site or any other address.
+$link   = esc_url( trim( (string) ( $attributes['link'] ?? '' ) ) );
+$target = ! empty( $attributes['newTab'] ) ? ' target="_blank" rel="noopener noreferrer"' : '';
+if ( '' !== $title && '' !== $link ) {
+	$title = '<a class="project-gallery__link" href="' . $link . '"' . $target . '>' . $title . '</a>';
 }
 
-// Sin nada que mostrar no se pinta el bloque.
-if ( ! $has_intro && '' === $figures ) {
+$has_head = '' !== $title || '' !== $tags || '' !== $text;
+
+// Items without image or video are left out.
+$items = array_values(
+	array_filter(
+		(array) ( $attributes['items'] ?? array() ),
+		function ( $item ) {
+			return is_array( $item ) && ( ! empty( $item['id'] ) || ! empty( $item['url'] ) );
+		}
+	)
+);
+
+if ( ! $has_head && ! $items ) {
 	return;
 }
 
-// Añade las clases y estilos del bloque: wp-block-media-project-gallery, alignfull, colores, id (anchor)...
-$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'project-gallery' ) );
+// A single image stays still.
+$is_slider = count( $items ) > 1;
+
+// Slider settings, within the ranges the JS accepts.
+$amount       = $is_slider ? min( 10, max( 0, (float) ( $attributes['parallaxAmount'] ?? 5 ) ) ) : 0;
+$lerp         = min( 1, max( 0.01, (float) ( $attributes['lerp'] ?? 0.14 ) ) );
+$drag_lerp    = min( 1, max( 0.01, (float) ( $attributes['dragLerp'] ?? 0.5 ) ) );
+$friction     = min( 0.99, max( 0, (float) ( $attributes['friction'] ?? 0.93 ) ) );
+$entry        = ! empty( $attributes['entryAnimation'] ?? true );
+$show_cursor  = ! empty( $attributes['showCursor'] ?? true );
+$cursor_label = trim( wp_strip_all_tags( (string) ( $attributes['cursorLabel'] ?? '' ) ) );
+if ( '' === $cursor_label ) {
+	$cursor_label = 'Drag';
+}
+
+$cursor_arrow = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 19L21 12L14 5" stroke="currentColor" stroke-miterlimit="10" /><path d="M21 12H2" stroke="currentColor" stroke-miterlimit="10" /></svg>';
 ?>
+<div class="project-gallery">
+	<?php if ( $has_head ) : ?>
+		<div class="project-gallery__head">
+			<?php if ( '' !== $title ) : ?>
+				<h2 class="project-gallery__title"><?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			<?php endif; ?>
+			<?php if ( '' !== $tags ) : ?>
+				<p class="project-gallery__tags"><?php echo $tags; // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			<?php endif; ?>
+			<?php if ( '' !== $text ) : ?>
+				<p class="project-gallery__text"><?php echo $text; // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
 
-<div class="wp-block-project-gallery">
-	<div class="project-gallery" <?php // echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-		<?php if ( $has_intro ) : ?>
-			<div class="project-gallery__intro">
-				<?php if ( $has_title ) : ?>
-					<h<?php echo (int) $title_level; ?> class="project-gallery__title">
-						<?php if ( $title_url ) : ?>
-						<a class="project-gallery__title-link" href="<?php echo $title_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"<?php echo $title_new ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
-						<?php else : ?>
-							<?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	<?php if ( $items ) : ?>
+		<div class="project-gallery__slider"
+			style="<?php echo esc_attr( '--project-gallery-bleed:' . ( $amount * 2 ) . '%;' ); ?>"
+			<?php if ( $is_slider ) : ?>
+				data-parallax
+				data-parallax-amount="<?php echo esc_attr( $amount ); ?>"
+				data-parallax-lerp="<?php echo esc_attr( $lerp ); ?>"
+				data-parallax-drag-lerp="<?php echo esc_attr( $drag_lerp ); ?>"
+				data-parallax-friction="<?php echo esc_attr( $friction ); ?>"
+				data-parallax-entry="<?php echo $entry ? 'true' : 'false'; ?>"
+				data-cursor-label="<?php echo esc_attr( $cursor_label ); ?>"
+			<?php endif; ?>>
+			<ul class="parallax_list project-gallery__list" data-parallax-list role="list">
+				<?php foreach ( $items as $item ) : ?>
+					<?php
+					$id       = (int) ( $item['id'] ?? 0 );
+					$is_video = 'video' === ( $item['type'] ?? '' );
+					$format   = 'portrait' === ( $item['format'] ?? '' ) ? 'portrait' : 'landscape';
+					$caption  = $clean( $item['caption'] ?? '', $allowed );
+
+					$video = '';
+					if ( $is_video ) {
+						$video = $id ? (string) wp_get_attachment_url( $id ) : '';
+						if ( '' === $video ) {
+							$video = (string) ( $item['url'] ?? '' );
+						}
+					}
+
+					// With a video, the image is its cover: seen while the video loads, or if it can't play.
+					$image_id  = (int) ( $is_video ? ( $item['posterId'] ?? 0 ) : $id );
+					$image_url = (string) ( $is_video ? ( $item['posterUrl'] ?? '' ) : ( $item['url'] ?? '' ) );
+					$image_alt = $is_video ? '' : (string) ( $item['alt'] ?? '' );
+					$image     = $image_id ? taapr_get_attachment_image_full_clean( $image_id, 'parallax_image project-gallery__img', $image_alt ) : '';
+					if ( ! $image && '' !== $image_url ) {
+						$image = sprintf(
+							'<img class="parallax_image project-gallery__img" src="%1$s" alt="%2$s" loading="lazy" decoding="async" />',
+							esc_url( $image_url ),
+							esc_attr( $image_alt )
+						);
+					}
+
+					$position = sprintf(
+						'--project-gallery-pos:%1$s%% %2$s%%;',
+						round( min( 1, max( 0, (float) ( $item['focalPoint']['x'] ?? 0.5 ) ) ) * 100, 2 ),
+						round( min( 1, max( 0, (float) ( $item['focalPoint']['y'] ?? 0.5 ) ) ) * 100, 2 )
+					);
+					?>
+					<li class="parallax_item project-gallery__item project-gallery__item--<?php echo esc_attr( $format ); ?>">
+						<div class="parallax_inner project-gallery__media" data-parallax-inner style="<?php echo esc_attr( $position ); ?>">
+							<div class="parallax_visual" data-parallax-visual>
+								<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+								<?php if ( '' !== $video ) : ?>
+									<?php // Background video. #t shows its first frame on iPhone when there is no cover. ?>
+									<video class="parallax_image project-gallery__video" data-background-video src="<?php echo esc_url( $video . '#t=0.001' ); ?>" muted loop playsinline disablepictureinpicture disableremoteplayback preload="<?php echo $image ? 'none' : 'metadata'; ?>" tabindex="-1" aria-hidden="true"></video>
+								<?php endif; ?>
+							</div>
+						</div>
+						<?php if ( '' !== $caption ) : ?>
+							<p class="project-gallery__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 						<?php endif; ?>
-					</h<?php echo (int) $title_level; ?>>
-				<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
 
-				<?php if ( $has_tags ) : ?>
-					<p class="project-gallery__tags"><?php echo $tags; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-				<?php endif; ?>
-
-				<?php if ( $has_description ) : ?>
-					<p class="project-gallery__description"><?php echo $description; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-				<?php endif; ?>
-			</div>
-		<?php endif; ?>
-
-		<?php if ( '' !== $figures ) : ?>
-			<div class="project-gallery__track">
-				<div class="swiper project-gallery-swiper">
-					<div class="swiper-wrapper">
-						<?php echo $figures; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php if ( $is_slider && $show_cursor ) : ?>
+				<div class="parallax_cursor" data-parallax-cursor aria-hidden="true">
+					<div class="parallax_cursor-label"><?php echo esc_html( $cursor_label ); ?></div>
+					<div class="parallax_cursor-arrow" data-cursor-arrow="left">
+						<div class="cursor_icon cc-left"><?php echo $cursor_arrow; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+					</div>
+					<div class="parallax_cursor-arrow" data-cursor-arrow="right">
+						<div class="cursor_icon"><?php echo $cursor_arrow; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 					</div>
 				</div>
-			</div>
-		<?php endif; ?>
-	</div>
+			<?php endif; ?>
+
+			<?php if ( $is_slider ) : ?>
+				<div class="parallax_a11y">
+					<button type="button" data-parallax-prev aria-label="<?php esc_attr_e( 'Previous', 'taapr' ); ?>"></button>
+					<button type="button" data-parallax-next aria-label="<?php esc_attr_e( 'Next', 'taapr' ); ?>"></button>
+				</div>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
 </div>

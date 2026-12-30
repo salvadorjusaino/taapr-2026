@@ -1,90 +1,43 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "taapr/case-study-hero",
-  "title": "Case Study Hero",
-  "category": "taapr",
-  "icon": "cover-image",
-  "description": "Case study opening: a full-width image with a small credit line, a centered serif title, a tag pill and an uppercase excerpt.",
-  "keywords": [
-    "case study",
-    "hero",
-    "cover",
-    "image",
-    "title",
-    "tag",
-    "excerpt",
-    "project"
-  ],
-  "textdomain": "taapr",
-  "attributes": {
-    "isPreview": {
-      "type": "boolean",
-      "default": false
-    },
-    "align": {
-      "type": "string",
-      "default": "full"
-    },
-    "imageId": {
-      "type": "number",
-      "default": 0
-    },
-    "imageUrl": {
-      "type": "string",
-      "default": ""
-    },
-    "imageAlt": {
-      "type": "string",
-      "default": ""
-    },
-    "caption": {
-      "type": "string",
-      "default": ""
-    },
-    "title": {
-      "type": "string",
-      "default": ""
-    },
-    "titleLevel": {
-      "type": "number",
-      "default": 1
-    },
-    "titleUrl": {
-      "type": "string",
-      "default": ""
-    },
-    "titleNewTab": {
-      "type": "boolean",
-      "default": false
-    },
-    "tag": {
-      "type": "string",
-      "default": ""
-    },
-    "excerpt": {
-      "type": "string",
-      "default": ""
-    }
-  },
-  "supports": {
-    "align": [
-      "full"
-    ],
-    "anchor": true,
-    "html": false,
-    "color": {
-      "background": true,
-      "text": true
-    }
-  },
-  "example": {
-    "attributes": {
-      "isPreview": true
-    },
-    "viewportWidth": 1440
-  },
-  "editorScript": "file:./editor.js",
-  "style": "file:./style.css",
-  "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/case-study-hero",
+	"version": "1.1.1",
+	"title": "Case Study Hero",
+	"category": "taapr",
+	"icon": "cover-image",
+	"description": "Case study opening: a full-width image or video with a small credit line, a centered serif title, a tag pill and an uppercase excerpt.",
+	"keywords": [ "case study", "hero", "cover", "image", "video", "title", "tag", "excerpt", "project" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"isPreview": { "type": "boolean", "default": false },
+		"imageId": { "type": "number", "default": 0 },
+		"imageUrl": { "type": "string", "default": "" },
+		"imageAlt": { "type": "string", "default": "" },
+		"videoId": { "type": "number", "default": 0 },
+		"videoUrl": { "type": "string", "default": "" },
+		"focalPoint": { "type": "object", "default": { "x": 0.5, "y": 0.5 } },
+		"caption": { "type": "string", "default": "Caption or mention - Author’s credit" },
+		"title": { "type": "string", "default": "" },
+		"titleLevel": { "type": "number", "default": 1 },
+		"titleUrl": { "type": "string", "default": "" },
+		"titleNewTab": { "type": "boolean", "default": false },
+		"tag": { "type": "string", "default": "Luxury Hospitality" },
+		"excerpt": { "type": "string", "default": "CASE STUDY EXCERPT, Lorem ipsum dolor sit amet, consectetur adipiscing elit" }
+	},
+	"example": {
+		"attributes": {
+			"isPreview": true
+		},
+		"viewportWidth": 1440
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-case-study-hero-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

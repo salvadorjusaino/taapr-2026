@@ -1,28 +1,37 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "taapr/project-article",
-  "title": "Project Article",
-  "category": "text",
-  "icon": "columns",
-  "description": "Two-column article: an optional subheading with an image and caption on the left, and free-form text (paragraphs, headings, lists and images) on the right. One column on mobile.",
-  "keywords": ["article", "story", "columns", "text", "image", "caption", "subheading", "press", "case study"],
-  "textdomain": "taapr",
-  "attributes": {
-    "align": { "type": "string", "default": "full" },
-    "subheading": { "type": "string", "default": "" },
-    "imageId": { "type": "number", "default": 0 },
-    "imageUrl": { "type": "string", "default": "" },
-    "imageAlt": { "type": "string", "default": "" },
-    "caption": { "type": "string", "default": "" }
-  },
-  "supports": {
-    "align": ["full"],
-    "anchor": true,
-    "html": false,
-    "color": { "background": true, "text": true }
-  },
-  "editorScript": "file:./editor.js",
-  "style": "file:./style.css",
-  "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/project-article",
+	"version": "1.0.0",
+	"title": "Project Article",
+	"category": "taapr",
+	"icon": "columns",
+	"description": "Two-column article: an optional subheading with an image or video and its caption on the left, and free-form text (paragraphs, headings, lists, images and videos) on the right. One column on mobile.",
+	"keywords": [ "article", "story", "columns", "text", "image", "video", "caption", "subheading", "press", "case study" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"subheading": { "type": "string", "default": "Lorem ipsum dolor sit amet, consectetur adipiscing elit." },
+		"imageId": { "type": "number", "default": 0 },
+		"imageUrl": { "type": "string", "default": "" },
+		"imageAlt": { "type": "string", "default": "" },
+		"videoId": { "type": "number", "default": 0 },
+		"videoUrl": { "type": "string", "default": "" },
+		"focalPoint": { "type": "object", "default": { "x": 0.5, "y": 0.5 } },
+		"caption": { "type": "string", "default": "Caption or mention - Author’s credit" },
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-project-article-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

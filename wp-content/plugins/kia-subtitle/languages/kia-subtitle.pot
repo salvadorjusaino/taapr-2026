@@ -2,14 +2,14 @@
 # This file is distributed under the GPL3.
 msgid ""
 msgstr ""
-"Project-Id-Version: KIA Subtitle 4.1.0\n"
+"Project-Id-Version: KIA Subtitle 4.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/helgatheviking/kia-subtitle/issues/new/\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-21T13:41:48+00:00\n"
+"POT-Creation-Date: 2026-12-02T18:37:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: kia-subtitle\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: kia-subtitle.php:3
 #: includes/views/plugin-options.php:12
-#: kia-subtitle.php:204
+#: kia-subtitle.php:221
 msgid "KIA Subtitle"
 msgstr ""
 
@@ -37,8 +37,16 @@ msgid "Kathy Darling"
 msgstr ""
 
 #. Author URI of the plugin
-#: kia-subtitle.php:9
+#: kia-subtitle.php:10
 msgid "http://www.kathyisawesome.com"
+msgstr ""
+
+#: includes/class-kia-subtitle-woocommerce.php:103
+msgid "KIA Subtitle now includes WooCommerce support. The KIA Subtitle + WooCommerce Bridge plugin is deprecated and no longer does anything, so you can deactivate and delete it."
+msgstr ""
+
+#: includes/class-kia-subtitle-woocommerce.php:105
+msgid "Deactivate KIA Subtitle + WooCommerce Bridge"
 msgstr ""
 
 #: includes/views/plugin-options.php:23
@@ -53,36 +61,36 @@ msgstr ""
 msgid "Save Changes"
 msgstr ""
 
-#: kia-subtitle.php:82
+#: kia-subtitle.php:89
 msgid "Cloning this object is forbidden."
 msgstr ""
 
-#: kia-subtitle.php:91
+#: kia-subtitle.php:98
 msgid "Unserializing instances of this class is forbidden."
 msgstr ""
 
-#: kia-subtitle.php:204
+#: kia-subtitle.php:221
 msgid "KIA Subtitle Options Page"
 msgstr ""
 
-#: kia-subtitle.php:218
+#: kia-subtitle.php:235
 msgid "Settings"
 msgstr ""
 
-#: kia-subtitle.php:236
+#: kia-subtitle.php:253
 msgid "Donate"
 msgstr ""
 
-#: kia-subtitle.php:440
-#: kia-subtitle.php:473
-#: kia-subtitle.php:587
-#: kia-subtitle.php:600
-#: kia-subtitle.php:639
+#: kia-subtitle.php:457
+#: kia-subtitle.php:490
+#: kia-subtitle.php:602
+#: kia-subtitle.php:615
+#: kia-subtitle.php:655
 #: assets/js/dist/index.js:1
 msgid "Subtitle"
 msgstr ""
 
-#: kia-subtitle.php:475
+#: kia-subtitle.php:492
 msgid "Enter subtitle"
 msgstr ""
 

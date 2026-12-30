@@ -1,18 +1,64 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "custom/industries",
-	"title": "Industries",
+	"name": "taapr/industries",
+	"version": "1.0.0",
+	"title": "Industries marquee",
 	"category": "design",
-	"icon": "list-view",
-	"description": "Subtitle, title, and a list of rows, each with a title (link) and an image.",
+	"icon": "leftright",
+	"description": "Label, title and a row of industries that moves as a marquee. The image or video of each one follows the cursor; on phones they are cards.",
+	"keywords": [ "taapr", "marquee", "industries", "image", "video" ],
+	"textdomain": "taapr",
 	"attributes": {
-		"subtitle": { "type": "string", "default": "" },
-		"title": { "type": "string", "default": "" }
+		"subtitle": {
+			"type": "string",
+			"default": "Industries"
+		},
+		"title": {
+			"type": "string",
+			"default": "A look at the industries<br>we know best"
+		},
+		"items": {
+			"type": "array",
+			"items": {
+				"type": "object"
+			},
+			"default": [
+				{ "label": "Luxury" },
+				{ "label": "Hotels + Hospitality" },
+				{ "label": "Restaurants + Culinary" },
+				{ "label": "Design" },
+				{ "label": "Art + Culture" },
+				{ "label": "Entertainment" },
+				{ "label": "Travel + Destinations" },
+				{ "label": "Luxury Retail" }
+			]
+		},
+		"speed": {
+			"type": "number",
+			"default": 30
+		},
+		"overlay": {
+			"type": "number",
+			"default": 65
+		},
+		"preview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
 	},
 	"supports": {
-		"html": false
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
 	},
-	"editorScript": "industries-block-editor",
-	"style": "industries-block"
+	"editorScript": "industries-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

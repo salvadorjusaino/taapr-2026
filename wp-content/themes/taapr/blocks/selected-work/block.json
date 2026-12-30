@@ -1,0 +1,53 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/selected-work",
+	"version": "1.0.1",
+	"title": "Selected work",
+	"category": "media",
+	"icon": "slides",
+	"description": "Label, title, an infinite drag slider of image or video cards in three heights, bottom-aligned, and a link with arrow below.",
+	"keywords": [ "taapr", "case study", "selected work", "carousel", "slider", "video" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"eyebrow": { "type": "string", "default": "Selected work" },
+		"heading": { "type": "string", "default": "Discover our approach<br>in action" },
+		"buttonText": { "type": "string", "default": "View all our case studies" },
+		"buttonUrl": { "type": "string", "default": "" },
+		"buttonNewTab": { "type": "boolean", "default": false },
+		"items": {
+			"type": "array",
+			"items": {
+				"type": "object"
+			},
+			"default": [
+				{ "height": "tall" },
+				{ "height": "short" },
+				{ "height": "medium" },
+				{ "height": "tall" }
+			]
+		},
+		"parallaxAmount": { "type": "number", "default": 5 },
+		"lerp": { "type": "number", "default": 0.14 },
+		"dragLerp": { "type": "number", "default": 0.5 },
+		"friction": { "type": "number", "default": 0.93 },
+		"entryAnimation": { "type": "boolean", "default": false },
+		"showCursor": { "type": "boolean", "default": true },
+		"cursorLabel": { "type": "string", "default": "Drag" },
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-selected-work-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
+}

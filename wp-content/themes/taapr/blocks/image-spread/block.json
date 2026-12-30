@@ -1,71 +1,37 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "taapr/image-spread",
-  "title": "Image Spread",
-  "category": "taapr",
-  "icon": "images-alt2",
-  "description": "Two tall portrait images side by side with narrow margins, each with its own caption or credit line below. One column on mobile.",
-  "keywords": [
-    "image",
-    "spread",
-    "pair",
-    "two",
-    "diptych",
-    "portrait",
-    "caption",
-    "credit",
-    "gallery"
-  ],
-  "textdomain": "taapr",
-  "attributes": {
-    "isPreview": {
-      "type": "boolean",
-      "default": false
-    },
-    "align": {
-      "type": "string",
-      "default": "full"
-    },
-    "items": {
-      "type": "array",
-      "items": {
-        "type": "object"
-      },
-      "default": [
-        {
-          "imageId": 0,
-          "imageUrl": "",
-          "imageAlt": "",
-          "caption": ""
-        },
-        {
-          "imageId": 0,
-          "imageUrl": "",
-          "imageAlt": "",
-          "caption": ""
-        }
-      ]
-    }
-  },
-  "supports": {
-    "align": [
-      "full"
-    ],
-    "anchor": true,
-    "html": false,
-    "color": {
-      "background": true,
-      "text": true
-    }
-  },
-  "example": {
-    "attributes": {
-      "isPreview": true
-    },
-    "viewportWidth": 1440
-  },
-  "editorScript": "file:./editor.js",
-  "style": "file:./style.css",
-  "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/image-spread",
+	"version": "1.1.0",
+	"title": "Image Spread",
+	"category": "taapr",
+	"icon": "images-alt2",
+	"description": "Two tall portrait images or videos side by side with narrow margins, each with its own caption or credit line below. One column on mobile.",
+	"keywords": [ "image", "video", "spread", "pair", "two", "diptych", "portrait", "caption", "credit", "gallery" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"items": {
+			"type": "array",
+			"items": { "type": "object" },
+			"default": [
+				{ "imageId": 0, "imageUrl": "", "imageAlt": "", "videoId": 0, "videoUrl": "", "caption": "Caption or mention - Author’s credit" },
+				{ "imageId": 0, "imageUrl": "", "imageAlt": "", "videoId": 0, "videoUrl": "", "caption": "Caption or mention - Author’s credit" }
+			]
+		},
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-image-spread-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

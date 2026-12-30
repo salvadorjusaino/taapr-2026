@@ -2,6 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "taapr/project-intro",
+  "version": "1.0.3",
   "title": "Project Intro",
   "category": "taapr",
   "icon": "text-page",
@@ -27,7 +28,7 @@
     },
     "title": {
       "type": "string",
-      "default": ""
+      "default": "Lorem ipsum dolor\nsit ametconsectetur"
     },
     "titleLevel": {
       "type": "number",
@@ -43,11 +44,11 @@
     },
     "tags": {
       "type": "string",
-      "default": ""
+      "default": "Luxury Hospitality\nPublic Relations\nPartnerships"
     },
     "description": {
       "type": "string",
-      "default": ""
+      "default": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
     }
   },
   "supports": {

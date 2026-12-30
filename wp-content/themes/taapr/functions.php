@@ -179,12 +179,12 @@ if ( ! function_exists( 'taapr_setup' ) ) {
 		);
 
 		// Custom background color.
-		add_theme_support(
+		/*add_theme_support(
 			'custom-background',
 			array(
 				'default-color' => 'd1e4dd',
 			)
-		);
+		);*/
 
 		// Editor color palette.
 		$black     = '#373737';
@@ -409,34 +409,22 @@ function taapr_scripts() {
 	
 	// The standard stylesheet.
 	wp_enqueue_style( 'typekit', 		get_template_directory_uri() . '/assets/css/ndp4yek.css', array(), wp_get_theme()->get( 'Version' ) );
-	wp_enqueue_style( 'taapr-style', 	get_template_directory_uri() . '/style.css', array(), wp_get_theme()->get( 'Version' ).time() );
+	wp_enqueue_style( 'taapr-style', 	get_template_directory_uri() . '/style.css', array(), wp_get_theme()->get( 'Version' ) );
 	wp_enqueue_style( 'swiper', 		get_template_directory_uri() . '/assets/css/swiper-bundle.min.css', array(), '14.3.0', false);
 	wp_enqueue_style( 'taapr-theme', 	get_template_directory_uri() . '/theme.css', array(), wp_get_theme()->get( 'Version' ).time() );
-	wp_enqueue_style( 'loader-theme', 	get_template_directory_uri() . '/assets/css/loader.css', array(), wp_get_theme()->get( 'Version' ).time() );
-	wp_enqueue_style( 'taapr-home', 	get_template_directory_uri() . '/assets/css/home.css', array(), wp_get_theme()->get( 'Version' ).time() );
+	wp_enqueue_style( 'loader-theme', 	get_template_directory_uri() . '/assets/css/loader.css', array(), wp_get_theme()->get( 'Version' ) );
+	wp_enqueue_style( 'taapr-home', 	get_template_directory_uri() . '/assets/css/home.css', array(), wp_get_theme()->get( 'Version' ) );
 
 	if ( is_archive() ) {
-		wp_enqueue_style( 'taapr-archive', 	get_template_directory_uri() . '/assets/css/archive.css', array(), wp_get_theme()->get( 'Version' ).time() );
+		wp_enqueue_style( 'taapr-archive', 	get_template_directory_uri() . '/assets/css/archive.css', array(), wp_get_theme()->get( 'Version' ) );
 	}
 
 	if ( is_404() ) {
-		wp_enqueue_style( 'taapr-404', 	get_template_directory_uri() . '/assets/css/404.css', array(), wp_get_theme()->get( 'Version' ).time() );
-		wp_enqueue_style( 'taapr-minigame', 	get_template_directory_uri() . '/assets/css/minigame.css', array(), wp_get_theme()->get( 'Version' ).time() );
+		wp_enqueue_style( 'taapr-404', 	get_template_directory_uri() . '/assets/css/404.css', array(), wp_get_theme()->get( 'Version' ));
+		wp_enqueue_style( 'taapr-minigame', 	get_template_directory_uri() . '/assets/css/minigame.css', array(), wp_get_theme()->get( 'Version' ) );
 	}
 
-	wp_enqueue_style( 'taapr-patterns', 	get_template_directory_uri() . '/assets/css/patterns.css', array(), wp_get_theme()->get( 'Version' ).time() );
-
-	// wp_enqueue_style( 'taapr-reveal', 	get_template_directory_uri() . '/assets/css/reveal.css', array(), wp_get_theme()->get( 'Version' ).time() );
-
-	// The core GSAP library
-	/*
-    wp_enqueue_script( 'gsap', 'https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js', array(), '3.15', array( 'in_footer' => true ) );
-	wp_enqueue_script( 'gsap-observer', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Observer.min.js', array( 'gsap' ), '3.12.5', array( 'in_footer' => true ) );
-    wp_enqueue_script( 'gsap-st', 'https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js', array('gsap'), '3.15', array( 'in_footer' => true ) );
-    wp_enqueue_script( 'gsap-splittext', 'https://cdn.jsdelivr.net/npm/gsap@3.15/dist/SplitText.min.js', array('gsap'), '3.15', array( 'in_footer' => true ) );
-    wp_enqueue_script( 'gsap-custom-ease', 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/CustomEase.min.js', array('gsap'), '3.12.5', array( 'in_footer' => true ) );
-    wp_enqueue_script( 'gsap-flip', 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js', array('gsap'), '3.12.5', array( 'in_footer' => true ) );
-	*/
+	wp_enqueue_style( 'taapr-patterns', 	get_template_directory_uri() . '/assets/css/patterns.css', array(), wp_get_theme()->get( 'Version' ) );
 
     wp_enqueue_script( 'gsap', get_template_directory_uri() . '/assets/js/main.gsap.js', array(), '3.15', array( 'in_footer' => true ) );
 
@@ -454,7 +442,8 @@ function taapr_scripts() {
 	wp_enqueue_script( 'lenis-snap', 'https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis-snap.min.js', array(), '1.3.26', array( 'in_footer' => true ) );
 
 	// App script.
-	wp_enqueue_script( 'app', get_template_directory_uri() . '/assets/js/app.js', array('gsap', 'lenis'), array(), '3.15', array( 'in_footer' => true ) );
+	// wp_enqueue_script( 'app', get_template_directory_uri() . '/assets/js/app.js', array('gsap', 'lenis'), array(), '3.15', array( 'in_footer' => true ) );
+	wp_enqueue_script( 'index', get_template_directory_uri() . '/assets/js/index.js', array('gsap', 'lenis'), wp_get_theme()->get( 'Version' ) . time(), array( 'in_footer' => true ) );
 
 	if ( is_404() ) {
 		wp_enqueue_script( '404-error', get_template_directory_uri() . '/assets/js/404-error-minigame.js', array(), '3.15', array( 'in_footer' => true ) );
@@ -508,6 +497,8 @@ new Custom_CSS_Editor();
 //require get_template_directory() . '/classes/class-twenty-twenty-one-custom-colors.php';
 // new taapr_Custom_Colors();
 
+require get_template_directory() . '/inc/allowed-blocks.php';
+
 // Enhance the theme by hooking into WordPress.
 require get_template_directory() . '/inc/template-functions.php';
 
@@ -532,50 +523,6 @@ require get_template_directory() . '/inc/block-patterns.php';
 // require_once get_template_directory() . '/classes/class-twenty-twenty-one-dark-mode.php';
 // new taapr_Dark_Mode();
 
-/**
- * Enqueues scripts for the customizer preview.
- *
- * @since TAA | PR 1.0
- *
- * @return void
- */
-function taapr_customize_preview_init() {
-	wp_enqueue_script(
-		'taapr-customize-helpers',
-		get_theme_file_uri( '/assets/js/customize-helpers.js' ),
-		array(),
-		wp_get_theme()->get( 'Version' ),
-		array( 'in_footer' => true )
-	);
-
-	wp_enqueue_script(
-		'taapr-customize-preview',
-		get_theme_file_uri( '/assets/js/customize-preview.js' ),
-		array( 'customize-preview', 'customize-selective-refresh', 'jquery', 'taapr-customize-helpers' ),
-		wp_get_theme()->get( 'Version' ),
-		array( 'in_footer' => true )
-	);
-}
-// add_action( 'customize_preview_init', 'taapr_customize_preview_init' );
-
-/**
- * Enqueues scripts for the customizer.
- *
- * @since TAA | PR 1.0
- *
- * @return void
- */
-function taapr_customize_controls_enqueue_scripts() {
-
-	wp_enqueue_script(
-		'taapr-customize-helpers',
-		get_theme_file_uri( '/assets/js/customize-helpers.js' ),
-		array(),
-		wp_get_theme()->get( 'Version' ),
-		array( 'in_footer' => true )
-	);
-}
-// add_action( 'customize_controls_enqueue_scripts', 'taapr_customize_controls_enqueue_scripts' );
 
 /**
  * Calculates classes for the main <html> element.
@@ -600,46 +547,6 @@ function taapr_the_html_classes() {
 	echo 'class="' . esc_attr( $classes ) . '"';
 }
 
-/**
- * Adds "is-IE" class to body if the user is on Internet Explorer.
- *
- * @since TAA | PR 1.0
- * @deprecated Twenty Twenty-One 2.8 Removed Internet Explorer support.
- *
- * @return void
- */
-function taapr_add_ie_class() {
-	$script  = "
-		if ( -1 !== navigator.userAgent.indexOf('MSIE') || -1 !== navigator.appVersion.indexOf('Trident/') ) {
-			document.body.classList.add('is-IE');
-		}
-	";
-	$script .= '//# sourceURL=' . rawurlencode( __FUNCTION__ );
-
-	if ( function_exists( 'wp_print_inline_script_tag' ) ) {
-		wp_print_inline_script_tag( $script );
-	} else {
-		echo "<script>$script</script>\n";
-	}
-}
-
-if ( ! function_exists( 'taapr_add_ie_class' ) ) :
-	/**
-	 * Retrieves the list item separator based on the locale.
-	 *
-	 * Added for backward compatibility to support pre-6.0.0 WordPress versions.
-	 *
-	 * @since Twenty Twenty-One 1.6
-	 *
-	 * @return string Locale-specific list item separator.
-	 */
-	function taapr_add_ie_class() {
-		/* translators: Used between list items, there is a space after the comma. */
-		return __( ', ', 'taapr' );
-	}
-endif;
-
-
 /* Set Featured posts on front page */
 function frontpage_posts ( $query ) {
 
@@ -653,3 +560,69 @@ function frontpage_posts ( $query ) {
 }
 
 add_action( 'pre_get_posts', 'frontpage_posts' );
+
+
+/**
+ * Hide Widgets and Fonts from Appearance (menu and theme buttons).
+ */
+function summit_hide_appearance_items() {
+	remove_submenu_page( 'themes.php', 'widgets.php' );
+	remove_submenu_page( 'themes.php', 'font-library.php' );
+}
+add_action( 'admin_menu', 'summit_hide_appearance_items', 999 );
+
+/**
+ * Hide the Widgets panel in the Customizer.
+ */
+function summit_hide_customizer_widgets( $active, $panel ) {
+	return 'widgets' === $panel->id ? false : $active;
+}
+add_filter( 'customize_panel_active', 'summit_hide_customizer_widgets', 10, 2 );
+
+/**
+ * Remove the Colors section from the Customizer.
+ */
+function summit_remove_customizer_colors( $wp_customize ) {
+	$wp_customize->remove_section( 'colors' );
+}
+add_action( 'customize_register', 'summit_remove_customizer_colors', 999 );
+
+
+
+
+$summit_blocks = array( 
+	'reveal-heading-text',
+	'snap-panels',
+	'snap-image-text',
+	'tabs',
+	'industries',
+	'expertise-list',
+	'selected-work',
+	'project-feature',
+	'project-gallery',
+	'project-intro',
+	'image-pair',
+	'full-image',
+	'project-collage',
+	'framed-image',
+	'image-duo',
+	'offset-pair',
+	'image-spread',
+	'project-article',
+	'case-study-hero'
+);
+
+foreach ( $summit_blocks as $block ) {
+
+	$dir = get_template_directory() . '/blocks/' . $block;
+
+	if ( file_exists( $dir . '/editor.assets.php' ) ) {
+		require_once $dir . '/editor.assets.php';
+	}
+}
+
+add_action( 'init', function () use ( $summit_blocks ) {
+	foreach ( $summit_blocks as $block ) {
+		register_block_type( get_template_directory() . '/blocks/' . $block );
+	}
+}, 4 );

@@ -76,6 +76,7 @@
 }
 
 .loader {
+    display: none;
     z-index: 999;
     color: var(--color-white);
     width: 100%;

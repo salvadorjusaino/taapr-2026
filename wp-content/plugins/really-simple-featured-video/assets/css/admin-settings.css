@@ -547,7 +547,8 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 	line-height: 30px;
 }
 .rsfv.upgrade .upgrade-content p,
-.rsfv.help .help-content p {
+.rsfv.help .help-content p,
+.rsfv.help .help-content ol {
 	font-size: 15px;
 }
 
@@ -578,9 +579,10 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 	display: inline-block;
 	margin: 0 0 12px;
 	padding: 4px 10px;
-	border-radius: 999px;
+	border-radius: 16px;
 	background: var(--jwp-wtc__color-brand-light);
-	color: var(--jwp-wtc__color-brand);
+	/* Brand green is 4.39:1 on this pill at 12px; this is the nearest that passes AA (4.86:1). */
+	color: #007f0f;
 	font-size: 12px;
 	font-weight: 700;
 	letter-spacing: 0.04em;
@@ -831,8 +833,9 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 	transition: all .1s ease-in-out;
 }
 
+/* Links: a darker green than the brand, for AA contrast on the #f0f0f0 settings background (5.19:1). */
 .rsfv .tab-content a {
-	color: var(--jwp-wtc__color-brand);
+	color: #00750d;
 }
 
 .rsfv a:hover,
@@ -854,6 +857,7 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 	padding-top: 15px;
 	border-radius: 4px;
 }
+
 
 .rsfv .sidebar .upgrade-box.rsfv-bf {
 	border-color: #1d1e22;
@@ -931,6 +935,7 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 
 .rsfv .sidebar .upgrade-box .rsfv-bf__title {
 	margin-bottom: 6px;
+	text-wrap: balance;
 	color: var(--rsfv-bf-text);
 	font-size: 23px;
 	font-weight: 600;
@@ -958,6 +963,11 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 .rsfv .sidebar .upgrade-box .rsfv-bf__fine .dashicons {
 	margin-inline-end: 4px;
 	vertical-align: -2px;
+}
+
+/* Keep the last word of a feature line from sitting alone (Chrome; others ignore it). */
+.rsfv .sidebar .upgrade-box.rsfv-bf li {
+	text-wrap: pretty;
 }
 
 .rsfv .sidebar .upgrade-box .rsfv-bf__plans {
@@ -1127,7 +1137,7 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 
 /* Video Studio has no .tab-content wrapper, so set the link colour here too. */
 .rsfv .sidebar .upgrade-box a:not(.button):not(.rsfv-bf__plan) {
-	color: var(--jwp-wtc__color-brand);
+	color: #00750d;
 }
 
 .rsfv .sidebar .upgrade-box .rsfv-upgrade-founder {
@@ -1203,4 +1213,56 @@ body.jetixwp_page_rsfv-settings #wpbody-content > *:not(.wrap.rsfv):not(#screen-
 	line-height: 1.1;
 	color: #008710;
 	-webkit-font-smoothing: antialiased;
+}
+
+/**
+ * PRO upgrade card (1.6.0). Small, and dismissible.
+ */
+.rsfv .sidebar .upgrade-box.rsfv-upgrade-card {
+	position: relative;
+	padding: 15px 44px 15px 20px;
+}
+
+.rsfv .sidebar .upgrade-box.rsfv-upgrade-card > * {
+	margin-bottom: 10px;
+}
+
+.rsfv .sidebar .upgrade-box.rsfv-upgrade-card > :last-child {
+	margin-bottom: 0;
+}
+
+.rsfv .sidebar .upgrade-box.rsfv-upgrade-card .desc {
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.rsfv .sidebar .upgrade-box.rsfv-upgrade-card .button-secondary {
+	width: auto;
+}
+
+.rsfv-upgrade-card .rsfv-upgrade-card__title {
+	margin: 0 0 8px;
+	font-size: 15px;
+}
+
+.rsfv-upgrade-card .rsfv-upgrade-card__dismiss {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	margin: 0;
+	padding: 4px;
+	border: 0;
+	background: none;
+	color: #787c82;
+	cursor: pointer;
+}
+
+.rsfv-upgrade-card .rsfv-upgrade-card__dismiss:hover,
+.rsfv-upgrade-card .rsfv-upgrade-card__dismiss:focus {
+	color: #d63638;
+}
+
+.rtl .rsfv-upgrade-card .rsfv-upgrade-card__dismiss {
+	right: auto;
+	left: 8px;
 }

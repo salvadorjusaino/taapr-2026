@@ -4,8 +4,9 @@
  * Plugin URI: http://www.kathyisawesome.com/436/kia-subtitle/
  * Description: Adds a subtitle field to WordPress' Post editor
  * Author: Kathy Darling
- * Version: 4.1.0
+ * Version: 4.2.0
  * Requires at least: 6.3
+ * Requires PHP: 7.4
  * Author URI: http://www.kathyisawesome.com
  * License: GPL3
  * Text Domain: kia-subtitle
@@ -48,7 +49,13 @@ class KIA_Subtitle {
 	 * @var KIA_Subtitle The single instance of the class
 	 * @since 1.6
 	 */
-	public $version = '4.1.0';
+	public $version = '4.2.0';
+
+	/**
+	 * @var int How many blocks that provide a post to their inner blocks (query loops) are currently rendering.
+	 * @since 4.2.0
+	 */
+	protected static $post_context_depth = 0;
 
 	/**
 	* @constant string donate url
@@ -158,6 +165,16 @@ class KIA_Subtitle {
 
 		// Register block
 		add_action( 'init', array( $this, 'register_block' ) );
+
+		// Track when blocks are rendered inside a query loop.
+		add_filter( 'render_block_data', array( $this, 'enter_post_context_block' ) );
+		add_filter( 'render_block', array( $this, 'leave_post_context_block' ), 10, 2 );
+
+		// WooCommerce compatibility.
+		if ( class_exists( 'WooCommerce' ) ) {
+			require_once __DIR__ . '/includes/class-kia-subtitle-woocommerce.php';
+			KIA_Subtitle_WooCommerce::init();
+		}
 
 	}
 
@@ -322,7 +339,7 @@ class KIA_Subtitle {
 
 		$args = wp_parse_args( $new_args, $defaults );
 
-		$subtitle = $this->get_the_subtitle( $args['post_id'] );
+		$subtitle = (string) $this->get_the_subtitle( $args['post_id'] );
 
 		if ( strlen( $subtitle ) === 0 ) {
 			return;
@@ -531,9 +548,7 @@ class KIA_Subtitle {
 		}
 
 		// Check permissions.
-		if ( 'page' === $_POST['post_type'] && ! current_user_can( 'edit_page', $post_id ) ) {
-			return $post_id;
-		} else if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			return $post_id;
 		}
 
@@ -615,8 +630,9 @@ class KIA_Subtitle {
 	public function column_value( $column_name, $post_id ) {
 		switch ( $column_name ) :
 			case 'subtitle' :
-				echo $sub = get_post_meta( get_the_ID(), 'kia_subtitle', true );
-				echo '<div class="hidden kia-subtitle-value">' . esc_html($sub) . '</div>';
+				$sub = get_post_meta( $post_id, 'kia_subtitle', true );
+				echo esc_html( $sub );
+				echo '<div class="hidden kia-subtitle-value">' . esc_html( $sub ) . '</div>';
 			break;
 		endswitch;
 	}
@@ -750,6 +766,77 @@ class KIA_Subtitle {
 	public function register_block() {
 		register_block_type( __DIR__ . '/assets/js/dist/block' );
 	}
+
+	/**
+	 * Blocks that give each of their inner blocks a post to display, such as query loops.
+	 *
+	 * Core's Post Template and WooCommerce's Product Template pass the post ID to inner blocks
+	 * through `render_block_context`, without `queryId`, so the Subtitle block can't tell from
+	 * its own context whether it is inside a loop.
+	 *
+	 * @since 4.2.0
+	 *
+	 * @return string[]
+	 */
+	public static function get_post_context_blocks() {
+		/**
+		 * `kia_subtitle_post_context_blocks` filter
+		 *
+		 * @since 4.2.0
+		 *
+		 * @param string[] $block_names Blocks whose inner blocks display a specific post.
+		 */
+		return (array) apply_filters(
+			'kia_subtitle_post_context_blocks',
+			array(
+				'core/post-template',
+				'woocommerce/product-template',
+				'woocommerce/single-product',
+			)
+		);
+	}
+
+	/**
+	 * Note when a query loop block starts rendering.
+	 *
+	 * @since 4.2.0
+	 *
+	 * @param  array $parsed_block
+	 * @return array
+	 */
+	public function enter_post_context_block( $parsed_block ) {
+		if ( isset( $parsed_block['blockName'] ) && in_array( $parsed_block['blockName'], self::get_post_context_blocks(), true ) ) {
+			self::$post_context_depth++;
+		}
+		return $parsed_block;
+	}
+
+	/**
+	 * Note when a query loop block finishes rendering.
+	 *
+	 * @since 4.2.0
+	 *
+	 * @param  string $block_content
+	 * @param  array  $parsed_block
+	 * @return string
+	 */
+	public function leave_post_context_block( $block_content, $parsed_block ) {
+		if ( self::$post_context_depth > 0 && isset( $parsed_block['blockName'] ) && in_array( $parsed_block['blockName'], self::get_post_context_blocks(), true ) ) {
+			self::$post_context_depth--;
+		}
+		return $block_content;
+	}
+
+	/**
+	 * Is a block currently being rendered inside a query loop?
+	 *
+	 * @since 4.2.0
+	 *
+	 * @return bool
+	 */
+	public static function is_in_post_context_block() {
+		return self::$post_context_depth > 0;
+	}
 	
 		
 	/*-----------------------------------------------------------------------------------*/
@@ -766,7 +853,7 @@ class KIA_Subtitle {
 	 */
 	public static function is_wp_gte( $version = '5.3' ) {
 		global $wp_version;
-		return version_compare( $wp_version, '4.3', '>=' );
+		return version_compare( $wp_version, $version, '>=' );
 	}
 
 	/**

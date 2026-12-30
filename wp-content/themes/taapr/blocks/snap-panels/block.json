@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/snap-panels",
+	"version": "1.1.1",
+	"title": "Snap panels",
+	"category": "media",
+	"icon": "slides",
+	"description": "Full-screen image or video panels with a title and a button. The page scroll stops on each one (Lenis Snap).",
+	"keywords": [ "taapr", "snap", "scroll", "panels", "fullscreen", "video" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"panels": {
+			"type": "array",
+			"default": [
+				{ "title": "Luxury", "buttonLabel": "View our work" }
+			]
+		},
+		"overlay": {
+			"type": "number",
+			"default": 40
+		},
+		"preview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "snap-panels-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
+}

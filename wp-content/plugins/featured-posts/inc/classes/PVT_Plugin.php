@@ -749,7 +749,3 @@ class PVT_Plugin {
 	}
 
 }
-
-
-
-

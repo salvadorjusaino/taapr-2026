@@ -1,343 +1,404 @@
-/**
- * Bloque "Project Gallery" (JS plano, sin build: usa los globales wp.*).
- *
- * Bloque DINÁMICO: el HTML del front-end lo genera render.php (ver block.json -> "render").
- * Aquí solo vive la interfaz del editor; save() devuelve null y las imágenes se guardan
- * en el atributo "items": { imageId, imageUrl, imageAlt, caption, orientation }.
- *
- * Estructura que pinta render.php (y que imita el editor):
- *   div.project-gallery
- *     div.project-gallery__intro
- *       h2.project-gallery__title           (puede ser un enlace a un post: a.project-gallery__title-link)
- *       p.project-gallery__tags             (una etiqueta por línea: Shift + Enter)
- *       p.project-gallery__description
- *     div.project-gallery__track            (fila con scroll horizontal)
- *       figure.project-gallery__item.is-landscape | .is-portrait
- *         div.project-gallery__media > img.project-gallery__image
- *         figcaption.project-gallery__caption
- */
-(function (wp) {
-	const { registerBlockType } = wp.blocks;
-	const { useBlockProps, RichText, InspectorControls, MediaUpload, MediaUploadCheck, URLInput } = wp.blockEditor;
-	const { Button, PanelBody, SelectControl, TextControl, ToggleControl, BaseControl } = wp.components;
-	const { createElement: el } = wp.element;
-	const { __ } = wp.i18n;
+( function ( wp ) {
+	'use strict';
 
-	// Ruta de pattern.jpg: está junto a este editor.js. Se saca de la URL del propio script
-	// (document.currentScript, o por el id que WordPress da a la etiqueta <script>, o buscándola por ruta).
-	function getScriptSrc() {
-		if (document.currentScript && document.currentScript.src) {
-			return document.currentScript.src;
-		}
-		const byId = document.getElementById('media-project-gallery-editor-script-js');
-		if (byId && byId.src) {
-			return byId.src;
-		}
-		const found = Array.prototype.slice.call(document.scripts).filter(function (s) {
-			return s.src && s.src.indexOf('/project-gallery/editor.js') > -1;
-		})[0];
-		return found ? found.src : '';
+	var el = wp.element.createElement;
+	var Fragment = wp.element.Fragment;
+	var __ = wp.i18n.__;
+	var be = wp.blockEditor;
+	var c = wp.components;
+
+	var CENTER = { x: 0.5, y: 0.5 };
+	var NO_MEDIA = { type: 'image', id: 0, url: '', alt: '', posterId: 0, posterUrl: '', focalPoint: CENTER };
+
+	function formatOf( item ) {
+		return item.format === 'portrait' ? 'portrait' : 'landscape';
 	}
-	const SCRIPT_SRC = getScriptSrc();
-	const PREVIEW_URL = SCRIPT_SRC ? SCRIPT_SRC.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + 'pattern.jpg' : '';
 
-	const TEXT_FORMATS = ['core/bold', 'core/italic', 'core/link'];
-	const EMPTY_ITEM = { imageId: 0, imageUrl: '', imageAlt: '', caption: '', orientation: 'landscape' };
+	function isVideoFile( media ) {
+		return media.type === 'video' || String( media.mime || media.mime_type || '' ).indexOf( 'video/' ) === 0;
+	}
 
-	registerBlockType('taapr/project-gallery', {
-		edit: function Edit(props) {
-			// Vista previa del insertador (ver "example" en block.json): se muestra pattern.jpg tal cual
-			if (props.attributes.isPreview) {
-				return el(
-					'div',
-					useBlockProps({ className: 'is-inserter-preview' }),
-					el('img', { src: PREVIEW_URL, alt: '', style: { display: 'block', width: '100%', height: 'auto' } })
-				);
-			}
+	// The videos in the editor stay still and play while the mouse is over their card.
+	function playVideo( event ) {
+		var video = event.currentTarget.querySelector( 'video' );
+		var played = video && video.paused && video.play();
+		if ( played && played.catch ) { played.catch( function () {} ); }
+	}
+	function pauseVideo( event ) {
+		var video = event.currentTarget.querySelector( 'video' );
+		if ( video ) { video.pause(); }
+	}
 
-			const { attributes, setAttributes } = props;
-			const blockProps = useBlockProps({ className: 'project-gallery' });
-			const level = [1, 2, 3, 4, 5, 6].indexOf(attributes.titleLevel) > -1 ? attributes.titleLevel : 2;
-			const items = Array.isArray(attributes.items) ? attributes.items : [];
+	function spacer() {
+		return el( 'div', { className: 'project-gallery-editor__spacer' } );
+	}
 
-			function setItems(next) {
-				setAttributes({ items: next });
-			}
+	function pill( label, onClick ) {
+		return el( 'button', { type: 'button', className: 'project-gallery-editor__button', onClick: onClick }, label );
+	}
 
-			// Cambia solo un elemento y conserva los demás
-			function updateItem(index, changes) {
-				setItems(
-					items.map(function (item, i) {
-						return i === index ? Object.assign({}, item, changes) : item;
-					})
-				);
-			}
+	function text( label, value, onChange ) {
+		return el( c.TextControl, {
+			label: label,
+			value: value || '',
+			onChange: onChange,
+			__nextHasNoMarginBottom: true,
+			__next40pxDefaultSize: true,
+		} );
+	}
 
-			function removeItem(index) {
-				setItems(items.filter(function (item, i) { return i !== index; }));
-			}
+	function toggle( label, checked, onChange, help ) {
+		return el( c.ToggleControl, {
+			label: label,
+			help: help,
+			checked: !! checked,
+			onChange: onChange,
+			__nextHasNoMarginBottom: true,
+		} );
+	}
 
-			// Mueve un elemento una posición (-1 izquierda, +1 derecha)
-			function moveItem(index, direction) {
-				const target = index + direction;
-				if (target < 0 || target >= items.length) {
-					return;
+	function range( label, help, value, min, max, step, onChange ) {
+		return el( c.RangeControl, {
+			label: label,
+			help: help,
+			value: value,
+			min: min,
+			max: max,
+			step: step,
+			onChange: onChange,
+			__nextHasNoMarginBottom: true,
+			__next40pxDefaultSize: true,
+		} );
+	}
+
+	function urlField( label, help, value, onChange ) {
+		return el(
+			c.BaseControl,
+			{ label: label, help: help, className: 'project-gallery-editor__url', __nextHasNoMarginBottom: true },
+			el( be.URLInput, {
+				value: value || '',
+				onChange: onChange,
+				placeholder: __( 'Search or paste URL', 'taapr' ),
+				isFullWidth: true,
+				__nextHasNoMarginBottom: true,
+			} )
+		);
+	}
+
+	// Line drawing of a picture, while there is no image or video.
+	function placeholderIcon() {
+		return el( c.SVG, { className: 'project-gallery-editor__icon', viewBox: '0 0 118 92', 'aria-hidden': true, focusable: false },
+			el( c.Path, { d: 'M10 2h98a8 8 0 0 1 8 8v72a8 8 0 0 1-8 8H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8Z' } ),
+			el( c.Path, { d: 'M44 31a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' } ),
+			el( c.Path, { d: 'M11 81 44 48l23 23 15-15 27 25' } )
+		);
+	}
+
+	function Edit( props ) {
+		var a = props.attributes;
+		var set = props.setAttributes;
+		var items = Array.isArray( a.items ) ? a.items : [];
+
+		// The slider does not run in the editor: the row scrolls sideways.
+		var blockProps = be.useBlockProps( { className: 'project-gallery project-gallery--editor' } );
+
+		// Inserter preview: show the design image instead of the live block.
+		if ( a.preview ) {
+			var url = window.taaprProjectGalleryBlock && window.taaprProjectGalleryBlock.previewUrl;
+			return el( 'div', blockProps, url ? el( 'img', { src: url, alt: '', className: 'project-gallery-editor__preview' } ) : null );
+		}
+
+		function setter( name ) {
+			return function ( value ) {
+				var change = {};
+				change[ name ] = value;
+				set( change );
+			};
+		}
+		function setItem( index, change ) {
+			set( { items: items.map( function ( item, i ) { return i === index ? Object.assign( {}, item, change ) : item; } ) } );
+		}
+		// Adds one item per file, in the format of the file. The empty items are filled first.
+		function addMedia( files ) {
+			var next = items.slice();
+			( Array.isArray( files ) ? files : [ files ] ).forEach( function ( media ) {
+				if ( ! media || ! media.url ) { return; }
+				var item = Object.assign( {}, NO_MEDIA, {
+					type: isVideoFile( media ) ? 'video' : 'image',
+					id: media.id || 0,
+					url: media.url,
+					alt: media.alt || '',
+					format: media.height > media.width ? 'portrait' : 'landscape',
+				} );
+				var empty = next.findIndex( function ( other ) { return ! other.url; } );
+				if ( empty < 0 ) {
+					next.push( item );
+				} else {
+					next[ empty ] = Object.assign( {}, next[ empty ], item );
 				}
-				const next = items.slice();
-				const moved = next.splice(index, 1)[0];
-				next.splice(target, 0, moved);
-				setItems(next);
-			}
+			} );
+			set( { items: next } );
+		}
+		function removeItem( index ) {
+			set( { items: items.filter( function ( item, i ) { return i !== index; } ) } );
+		}
+		function moveItem( index, step ) {
+			var target = index + step;
+			if ( target < 0 || target >= items.length ) { return; }
+			var copy = items.slice();
+			copy.splice( target, 0, copy.splice( index, 1 )[ 0 ] );
+			set( { items: copy } );
+		}
 
-			function toItem(media, orientation) {
-				return {
-					imageId: media.id,
-					imageUrl: media.url,
-					imageAlt: media.alt || '',
-					orientation: orientation || 'landscape',
-				};
+		// A new video keeps the image that was there as its cover.
+		function selectMedia( index, media ) {
+			if ( ! media || ! media.url ) { return; }
+			var item = items[ index ];
+			var next = Object.assign( {}, NO_MEDIA, { id: media.id || 0, url: media.url, alt: media.alt || '' } );
+			if ( isVideoFile( media ) ) {
+				var hadVideo = item.type === 'video';
+				next.type = 'video';
+				next.posterId = ( hadVideo ? item.posterId : item.id ) || 0;
+				next.posterUrl = ( hadVideo ? item.posterUrl : item.url ) || '';
 			}
+			setItem( index, next );
+		}
 
-			// Envuelve un botón con el selector de la biblioteca de medios
-			function mediaUpload(onSelect, value, renderButton) {
-				return el(
-					MediaUploadCheck,
-					null,
-					el(MediaUpload, {
-						onSelect: onSelect,
-						allowedTypes: ['image'],
-						value: value || undefined,
-						render: function (obj) {
-							return renderButton(obj.open);
+		function mediaPicker( item, i ) {
+			return el( be.MediaUploadCheck, null, el( be.MediaUpload, {
+				onSelect: function ( media ) { selectMedia( i, media ); },
+				allowedTypes: [ 'image', 'video' ],
+				value: item.id || undefined,
+				render: function ( obj ) {
+					return pill( item.url ? __( 'Replace', 'taapr' ) : __( 'Select image or video', 'taapr' ), obj.open );
+				},
+			} ) );
+		}
+
+		function addButton() {
+			return el( be.MediaUploadCheck, null, el( be.MediaUpload, {
+				onSelect: addMedia,
+				allowedTypes: [ 'image', 'video' ],
+				multiple: 'add',
+				render: function ( obj ) { return pill( __( 'Add images or videos', 'taapr' ), obj.open ); },
+			} ) );
+		}
+
+		// Image shown while the video loads, or if it can't play.
+		function coverSettings( item, i ) {
+			return el(
+				c.BaseControl,
+				{
+					label: __( 'Cover image', 'taapr' ),
+					help: __( 'Shown while the video loads, or if the device does not play it.', 'taapr' ),
+					__nextHasNoMarginBottom: true,
+				},
+				item.posterUrl ? el( 'img', { src: item.posterUrl, alt: '', className: 'project-gallery-editor__cover' } ) : null,
+				el(
+					'div',
+					{ className: 'project-gallery-editor__row' },
+					el( be.MediaUploadCheck, null, el( be.MediaUpload, {
+						onSelect: function ( media ) {
+							if ( media && media.url ) { setItem( i, { posterId: media.id || 0, posterUrl: media.url } ); }
 						},
-					})
-				);
-			}
+						allowedTypes: [ 'image' ],
+						value: item.posterId || undefined,
+						render: function ( obj ) {
+							return pill( item.posterUrl ? __( 'Replace cover', 'taapr' ) : __( 'Add cover', 'taapr' ), obj.open );
+						},
+					} ) ),
+					item.posterUrl ? pill( __( 'Remove cover', 'taapr' ), function () { setItem( i, { posterId: 0, posterUrl: '' } ); } ) : null
+				)
+			);
+		}
 
-			function renderItem(item, index) {
-				const orientation = item.orientation === 'portrait' ? 'portrait' : 'landscape';
-				return el(
-					'figure',
-					{ key: index, className: 'project-gallery__item is-' + orientation },
+		function itemPanel( item, i ) {
+			var isVideo = item.type === 'video';
+			return el(
+				c.PanelBody,
+				{ key: i, title: ( i + 1 ) + '. ' + ( isVideo ? __( 'Video', 'taapr' ) : __( 'Image', 'taapr' ) ), initialOpen: false },
+				el( c.SelectControl, {
+					label: __( 'Format', 'taapr' ),
+					value: formatOf( item ),
+					options: [
+						{ label: __( 'Portrait (tall)', 'taapr' ), value: 'portrait' },
+						{ label: __( 'Landscape (wide)', 'taapr' ), value: 'landscape' },
+					],
+					onChange: function ( v ) { setItem( i, { format: v } ); },
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
+				} ),
+				spacer(),
+				el(
+					'div',
+					{ className: 'project-gallery-editor__row' },
+					mediaPicker( item, i ),
+					item.url ? pill( __( 'Remove', 'taapr' ), function () { setItem( i, NO_MEDIA ); } ) : null
+				),
+				spacer(),
+				item.url ? el( Fragment, null,
+					el( c.FocalPointPicker, {
+						label: __( 'Focal point', 'taapr' ),
+						url: item.url,
+						value: item.focalPoint || CENTER,
+						onChange: function ( v ) { setItem( i, { focalPoint: v } ); },
+						__nextHasNoMarginBottom: true,
+					} ),
+					spacer(),
+					isVideo ? coverSettings( item, i ) : text( __( 'Alt text', 'taapr' ), item.alt, function ( v ) { setItem( i, { alt: v } ); } ),
+					spacer()
+				) : null,
+				el(
+					'div',
+					{ className: 'project-gallery-editor__row' },
+					el( c.Button, { size: 'small', icon: 'arrow-up-alt2', label: __( 'Move up', 'taapr' ), disabled: i === 0, onClick: function () { moveItem( i, -1 ); } } ),
+					el( c.Button, { size: 'small', icon: 'arrow-down-alt2', label: __( 'Move down', 'taapr' ), disabled: i === items.length - 1, onClick: function () { moveItem( i, 1 ); } } ),
+					el( c.Button, { size: 'small', icon: 'trash', label: __( 'Remove item', 'taapr' ), isDestructive: true, onClick: function () { removeItem( i ); } } )
+				)
+			);
+		}
+
+		function card( item, i ) {
+			var isVideo = item.type === 'video';
+			var focal = item.focalPoint || CENTER;
+			var image = isVideo ? item.posterUrl : item.url;
+			return el(
+				'li',
+				{ key: i, className: 'parallax_item project-gallery__item project-gallery__item--' + formatOf( item ), onMouseEnter: playVideo, onMouseLeave: pauseVideo },
+				el(
+					'div',
+					{
+						className: 'parallax_inner project-gallery__media' + ( item.url ? '' : ' is-empty' ),
+						style: { '--project-gallery-pos': ( focal.x * 100 ) + '% ' + ( focal.y * 100 ) + '%' },
+					},
+					item.url ? null : placeholderIcon(),
+					image ? el( 'img', { className: 'parallax_image project-gallery__img', src: image, alt: '' } ) : null,
+					isVideo && item.url ? el( 'video', {
+						key: item.url,
+						className: 'parallax_image project-gallery__video',
+						src: item.url + '#t=0.001',
+						muted: true,
+						loop: true,
+						playsInline: true,
+						preload: 'metadata',
+					} ) : null,
 					el(
 						'div',
-						{ className: 'project-gallery__media' },
-						item.imageUrl
-							? el('img', { className: 'project-gallery__image', src: item.imageUrl, alt: item.imageAlt })
-							: el(
-								'div',
-								{ className: 'project-gallery__placeholder' },
-								mediaUpload(
-									function (media) {
-										updateItem(index, toItem(media, orientation));
-									},
-									item.imageId,
-									function (open) {
-										return el(Button, { variant: 'primary', onClick: open }, __('Choose image', 'taapr'));
-									}
-								)
-							),
-						el(
-							'div',
-							{ className: 'project-gallery__actions' },
-							item.imageUrl
-								? mediaUpload(
-									function (media) {
-										updateItem(index, toItem(media, orientation));
-									},
-									item.imageId,
-									function (open) {
-										return el(Button, { variant: 'secondary', size: 'small', onClick: open }, __('Replace image', 'taapr'));
-									}
-								)
-								: null,
-							// Switch: cambia entre formato horizontal y vertical
-							el(Button, {
-								variant: 'secondary',
-								size: 'small',
-								className: 'project-gallery__switch',
-								onClick: function () {
-									updateItem(index, { orientation: orientation === 'portrait' ? 'landscape' : 'portrait' });
-								},
-							}, orientation === 'portrait' ? __('Switch to landscape', 'taapr') : __('Switch to portrait', 'taapr')),
-							el(Button, {
-								variant: 'secondary',
-								size: 'small',
-								disabled: index === 0,
-								onClick: function () { moveItem(index, -1); },
-								'aria-label': __('Move left', 'taapr'),
-							}, '←'),
-							el(Button, {
-								variant: 'secondary',
-								size: 'small',
-								disabled: index === items.length - 1,
-								onClick: function () { moveItem(index, 1); },
-								'aria-label': __('Move right', 'taapr'),
-							}, '→'),
-							el(Button, {
-								variant: 'secondary',
-								size: 'small',
-								isDestructive: true,
-								onClick: function () { removeItem(index); },
-							}, __('Remove', 'taapr'))
-						)
-					),
-					el(RichText, {
-						tagName: 'figcaption',
-						className: 'project-gallery__caption',
-						value: item.caption,
-						onChange: function (value) {
-							updateItem(index, { caption: value });
-						},
-						placeholder: __('Caption or mention - Author’s credit', 'taapr'),
-						allowedFormats: TEXT_FORMATS,
-					})
-				);
-			}
+						{ className: 'project-gallery-editor__media' },
+						mediaPicker( item, i ),
+						pill( formatOf( item ) === 'portrait' ? __( 'Make landscape', 'taapr' ) : __( 'Make portrait', 'taapr' ), function () {
+							setItem( i, { format: formatOf( item ) === 'portrait' ? 'landscape' : 'portrait' } );
+						} ),
+						pill( __( 'Remove item', 'taapr' ), function () { removeItem( i ); } )
+					)
+				),
+				// Optional. Empty: it does not show on the site.
+				el( be.RichText, {
+					tagName: 'p',
+					className: 'project-gallery__caption',
+					value: item.caption || '',
+					allowedFormats: [ 'core/italic', 'core/link' ],
+					placeholder: __( 'Caption or credit (optional)', 'taapr' ),
+					onChange: function ( v ) { setItem( i, { caption: v } ); },
+				} )
+			);
+		}
 
-			return el(
+		return el(
+			Fragment,
+			null,
+			el(
+				be.InspectorControls,
+				null,
+				el(
+					c.PanelBody,
+					{ title: __( 'Title link', 'taapr' ), initialOpen: true },
+					urlField(
+						__( 'Link URL', 'taapr' ),
+						__( 'Search a page of the site, or paste an external URL. Empty: the title has no link.', 'taapr' ),
+						a.link,
+						setter( 'link' )
+					),
+					spacer(),
+					toggle( __( 'Open in new tab', 'taapr' ), a.newTab, setter( 'newTab' ) )
+				),
+				items.map( itemPanel ),
+				el( c.PanelBody, null, addButton() ),
+				el(
+					c.PanelBody,
+					{ title: __( 'Slider', 'taapr' ), initialOpen: false },
+					el( 'p', null, __( 'These settings only show on the site, not in the editor.', 'taapr' ) ),
+					range( __( 'Parallax amount (%)', 'taapr' ), __( '0 turns it off. A higher number crops the images more.', 'taapr' ), a.parallaxAmount, 0, 10, 1, setter( 'parallaxAmount' ) ),
+					spacer(),
+					range( __( 'Glide smoothing', 'taapr' ), __( 'Lower is smoother and slower.', 'taapr' ), a.lerp, 0.02, 1, 0.01, setter( 'lerp' ) ),
+					spacer(),
+					range( __( 'Drag smoothing', 'taapr' ), __( 'Higher follows the pointer more tightly.', 'taapr' ), a.dragLerp, 0.05, 1, 0.01, setter( 'dragLerp' ) ),
+					spacer(),
+					range( __( 'Inertia', 'taapr' ), __( 'Higher keeps moving longer after release.', 'taapr' ), a.friction, 0.8, 0.99, 0.01, setter( 'friction' ) ),
+					spacer(),
+					toggle( __( 'Entry animation', 'taapr' ), a.entryAnimation, setter( 'entryAnimation' ), __( 'The images flip up when the slider comes into view.', 'taapr' ) ),
+					spacer(),
+					toggle( __( 'Custom cursor', 'taapr' ), a.showCursor, setter( 'showCursor' ), __( 'Only with a mouse.', 'taapr' ) ),
+					a.showCursor ? el( Fragment, null, spacer(), text( __( 'Cursor text', 'taapr' ), a.cursorLabel, setter( 'cursorLabel' ) ) ) : null
+				)
+			),
+			el(
 				'div',
 				blockProps,
 				el(
-					InspectorControls,
-					null,
-					el(
-						PanelBody,
-						{ title: __('Title', 'taapr'), initialOpen: true },
-						el(SelectControl, {
-							label: __('Heading level', 'taapr'),
-							help: __('Use the level that fits the page outline (usually H2).', 'taapr'),
-							value: String(level),
-							options: [1, 2, 3, 4, 5, 6].map(function (n) {
-								return { label: 'H' + n, value: String(n) };
-							}),
-							onChange: function (value) {
-								setAttributes({ titleLevel: parseInt(value, 10) });
-							},
-						}),
-						// Enlace del título: se busca un post/página por su nombre o se pega una URL
-						el(
-							BaseControl,
-							{
-								label: __('Title link', 'taapr'),
-								id: 'project-gallery-title-url',
-								help: __('Search for a post or page, or paste a URL.', 'taapr'),
-							},
-							el(URLInput, {
-								value: attributes.titleUrl || '',
-								onChange: function (value) {
-									setAttributes({ titleUrl: value });
-								},
-							})
-						),
-						attributes.titleUrl
-							? el(ToggleControl, {
-								label: __('Open in new tab', 'taapr'),
-								checked: !!attributes.titleNewTab,
-								onChange: function (value) {
-									setAttributes({ titleNewTab: !!value });
-								},
-							})
-							: null,
-						attributes.titleUrl
-							? el(
-								Button,
-								{
-									variant: 'link',
-									isDestructive: true,
-									onClick: function () {
-										setAttributes({ titleUrl: '', titleNewTab: false });
-									},
-								},
-								__('Remove link', 'taapr')
-							)
-							: null
-					),
-					items.map(function (item, index) {
-						return el(
-							PanelBody,
-							{ key: index, title: __('Image', 'taapr') + ' ' + (index + 1), initialOpen: false },
-							el(SelectControl, {
-								label: __('Format', 'taapr'),
-								value: item.orientation === 'portrait' ? 'portrait' : 'landscape',
-								options: [
-									{ label: __('Landscape (wide)', 'taapr'), value: 'landscape' },
-									{ label: __('Portrait (tall)', 'taapr'), value: 'portrait' },
-								],
-								onChange: function (value) {
-									updateItem(index, { orientation: value });
-								},
-							}),
-							el(TextControl, {
-								label: __('Alt text', 'taapr'),
-								help: __('Describes the image for screen readers.', 'taapr'),
-								value: item.imageAlt,
-								onChange: function (value) {
-									updateItem(index, { imageAlt: value });
-								},
-							})
-						);
-					})
-				),
-				el(
 					'div',
-					{ className: 'project-gallery__intro' },
-					el(RichText, {
-						tagName: 'h' + level,
-						className: 'project-gallery__title' + (attributes.titleUrl ? ' has-link' : ''),
-						value: attributes.title,
-						onChange: function (value) {
-							setAttributes({ title: value });
-						},
-						placeholder: __('Project title', 'taapr'),
-						allowedFormats: ['core/italic'],
-					}),
-					el(RichText, {
+					{ className: 'project-gallery__head' },
+					el( be.RichText, {
+						tagName: 'h2',
+						className: 'project-gallery__title',
+						value: a.title || '',
+						allowedFormats: [],
+						withoutInteractiveFormatting: true,
+						placeholder: __( 'Project name', 'taapr' ),
+						onChange: setter( 'title' ),
+					} ),
+					el( be.RichText, {
 						tagName: 'p',
 						className: 'project-gallery__tags',
-						value: attributes.tags,
-						onChange: function (value) {
-							setAttributes({ tags: value });
-						},
-						placeholder: __('Tags, one per line (Shift + Enter)', 'taapr'),
+						value: a.tags || '',
 						allowedFormats: [],
-					}),
-					el(RichText, {
+						withoutInteractiveFormatting: true,
+						placeholder: __( 'Services, one per line', 'taapr' ),
+						onChange: setter( 'tags' ),
+					} ),
+					el( be.RichText, {
 						tagName: 'p',
-						className: 'project-gallery__description',
-						value: attributes.description,
-						onChange: function (value) {
-							setAttributes({ description: value });
-						},
-						placeholder: __('Write a short description of the project…', 'taapr'),
-						allowedFormats: TEXT_FORMATS,
-					})
+						className: 'project-gallery__text',
+						value: a.text || '',
+						allowedFormats: [ 'core/bold', 'core/italic', 'core/link' ],
+						placeholder: __( 'Project text', 'taapr' ),
+						onChange: setter( 'text' ),
+					} )
 				),
 				el(
 					'div',
-					{ className: 'project-gallery__track' },
-					items.map(renderItem),
+					{ className: 'project-gallery__slider' },
 					el(
-						'div',
-						{ className: 'project-gallery__add' },
+						'ul',
+						{ className: 'parallax_list project-gallery__list' },
+						items.map( card ),
 						el(
-							Button,
-							{
-								variant: 'secondary',
-								onClick: function () {
-									setItems(items.concat([Object.assign({}, EMPTY_ITEM)]));
-								},
-							},
-							__('Add image', 'taapr')
+							'li',
+							{ key: 'add', className: 'parallax_item project-gallery__item project-gallery__item--portrait' },
+							el( 'div', { className: 'parallax_inner is-add' }, addButton() )
 						)
 					)
 				)
-			);
-		},
+			)
+		);
+	}
 
-		// Bloque dinámico: no se guarda HTML, lo genera render.php
-		save: function Save() {
+	wp.blocks.registerBlockType( 'taapr/project-gallery', {
+		edit: Edit,
+
+		// Dynamic block: markup comes from render.php.
+		save: function () {
 			return null;
 		},
-	});
-})(window.wp);
+	} );
+} )( window.wp );

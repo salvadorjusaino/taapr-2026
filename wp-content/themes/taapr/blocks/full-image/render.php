@@ -1,90 +1,78 @@
 <?php
 /**
- * Render del bloque "Full-Width Image" (se carga desde block.json -> "render").
+ * Front-end render for the "taapr/full-image" block.
  *
- * Variables que WordPress pone disponibles aquí:
- *   $attributes (array)    atributos del bloque: imageId, imageUrl, imageAlt, caption...
- *   $content    (string)   contenido interno (este bloque no tiene InnerBlocks)
- *   $block      (WP_Block) instancia del bloque
+ * A full-width image or video with an optional caption.
+ * initBackgroundVideos() (theme main.js) plays the video while it is on screen.
+ *
+ * @var array    $attributes Block attributes.
+ * @var string   $content    Inner content (unused, dynamic block).
+ * @var WP_Block $block      Block instance.
  */
 
-$image_id  = isset( $attributes['imageId'] ) ? absint( $attributes['imageId'] ) : 0;
-$image_url = isset( $attributes['imageUrl'] ) ? $attributes['imageUrl'] : '';
-$image_alt = isset( $attributes['imageAlt'] ) ? $attributes['imageAlt'] : '';
-$caption   = isset( $attributes['caption'] ) ? $attributes['caption'] : '';
-$image_width  = $image_id ? wp_get_attachment_metadata( $image_id )['width'] : 0;
-$image_height = $image_id ? wp_get_attachment_metadata( $image_id )['height'] : 0;
+defined( 'ABSPATH' ) || exit;
 
-// El caption admite solo el formato básico que permite el editor (negrita, cursiva, links, salto de línea).
-$caption = wp_kses(
-	$caption,
+$caption = trim( wp_kses(
+	(string) ( $attributes['caption'] ?? '' ),
 	array(
+		'br'     => array(),
+		'strong' => array(),
+		'b'      => array(),
+		'em'     => array(),
+		'i'      => array(),
 		'a'      => array(
 			'href'   => true,
 			'target' => true,
 			'rel'    => true,
 		),
-		'strong' => array(),
-		'b'      => array(),
-		'em'     => array(),
-		'i'      => array(),
-		'br'     => array(),
 	)
-);
+) );
+if ( '' === trim( wp_strip_all_tags( $caption ) ) ) {
+	$caption = '';
+}
 
-$has_image   = ( $image_id || $image_url );
-$has_caption = ( '' !== trim( wp_strip_all_tags( $caption ) ) );
+$video_id = (int) ( $attributes['videoId'] ?? 0 );
+$video    = $video_id ? (string) wp_get_attachment_url( $video_id ) : '';
+if ( '' === $video ) {
+	$video = (string) ( $attributes['videoUrl'] ?? '' );
+}
 
-// Sin imagen ni caption no hay nada que mostrar.
-if ( ! $has_image && ! $has_caption ) {
+// With a video, the image is its cover: seen while the video loads, or if it can't play.
+$image_id  = (int) ( $attributes['imageId'] ?? 0 );
+$image_url = (string) ( $attributes['imageUrl'] ?? '' );
+$alt       = '' === $video ? (string) ( $attributes['imageAlt'] ?? '' ) : '';
+$image     = $image_id ? taapr_get_attachment_image_full_clean( $image_id, 'full-image__image', $alt ) : '';
+if ( ! $image && '' !== $image_url ) {
+	$image = sprintf(
+		'<img class="full-image__image" src="%1$s" alt="%2$s" loading="lazy" decoding="async" />',
+		esc_url( $image_url ),
+		esc_attr( $alt )
+	);
+}
+
+if ( ! $image && '' === $video && '' === $caption ) {
 	return;
 }
 
-// Imagen: con el ID se usa la imagen de la biblioteca (trae srcset y sizes); si no, la URL guardada.
-$image_html = '';
-if ( $image_id ) {
-	$image_html = wp_get_attachment_image(
-		$image_id,
-		'full',
-		false,
-		array(
-			'class'   => 'full-image__image',
-			'alt'     => $image_alt,
-			'sizes'   => '100vw', // el bloque ocupa todo el ancho de la pantalla
-			'loading' => 'lazy',
-		)
-	);
-
-	$image_html = sprintf(
-		'<img class="full-image__image" width="%s" height="%s" src="%s" alt="%s" loading="lazy" />',
-		esc_attr( $image_width ),
-		esc_attr( $image_height ),
-		esc_url( $image_url ),
-		esc_attr( $image_alt )
-	);
-}
-if ( ! $image_html && $image_url ) {
-	$image_html = sprintf(
-		'<img class="full-image__image" src="%s" alt="%s" loading="lazy" />',
-		esc_url( $image_url ),
-		esc_attr( $image_alt )
-	);
-}
-
-// Añade las clases y estilos del bloque: wp-block-tu-tema-full-image, alignfull, colores, id (anchor)...
-$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'full-image' ) );
+$position = sprintf(
+	'--full-image-pos:%1$s%% %2$s%%;',
+	round( min( 1, max( 0, (float) ( $attributes['focalPoint']['x'] ?? 0.5 ) ) ) * 100, 2 ),
+	round( min( 1, max( 0, (float) ( $attributes['focalPoint']['y'] ?? 0.5 ) ) ) * 100, 2 )
+);
 ?>
-
 <div class="wp-block-media-full-image">
-	<figure class="full-image" <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-		<?php if ( $image_html ) : ?>
-			<div class="full-image__media">
-				<?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	<figure class="full-image">
+		<?php if ( $image || '' !== $video ) : ?>
+			<div class="full-image__media" style="<?php echo esc_attr( $position ); ?>">
+				<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php if ( '' !== $video ) : ?>
+					<?php // Background video. #t shows its first frame on iPhone when there is no cover. ?>
+					<video class="full-image__video" data-background-video src="<?php echo esc_url( $video . '#t=0.001' ); ?>" muted loop playsinline disablepictureinpicture disableremoteplayback preload="<?php echo $image ? 'none' : 'metadata'; ?>" tabindex="-1" aria-hidden="true"></video>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
-
-		<?php if ( $has_caption ) : ?>
-			<figcaption class="full-image__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></figcaption>
+		<?php if ( '' !== $caption ) : ?>
+			<figcaption class="full-image__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption>
 		<?php endif; ?>
 	</figure>
 </div>

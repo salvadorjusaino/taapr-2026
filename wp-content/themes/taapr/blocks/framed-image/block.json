@@ -1,27 +1,36 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "taapr/framed-image",
-  "title": "Framed Image",
-  "category": "media",
-  "icon": "format-image",
-  "description": "A wide 3:2 image with generous margins on a soft background and a short caption or credit line below it.",
-  "keywords": ["image", "framed", "wide", "photo", "caption", "credit", "margin"],
-  "textdomain": "taapr",
-  "attributes": {
-    "align": { "type": "string", "default": "full" },
-    "imageId": { "type": "number", "default": 0 },
-    "imageUrl": { "type": "string", "default": "" },
-    "imageAlt": { "type": "string", "default": "" },
-    "caption": { "type": "string", "default": "" }
-  },
-  "supports": {
-    "align": ["full"],
-    "anchor": true,
-    "html": false,
-    "color": { "background": true, "text": true }
-  },
-  "editorScript": "file:./editor.js",
-  "style": "file:./style.css",
-  "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/framed-image",
+	"version": "1.1.1",
+	"title": "Framed Image",
+	"category": "taapr",
+	"icon": "format-image",
+	"description": "A wide image or video with generous margins on a soft background and a short caption or credit line below it.",
+	"keywords": [ "image", "video", "framed", "wide", "photo", "caption", "credit", "margin" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"imageId": { "type": "number" },
+		"imageUrl": { "type": "string" },
+		"imageAlt": { "type": "string", "default": "" },
+		"videoId": { "type": "number" },
+		"videoUrl": { "type": "string" },
+		"focalPoint": { "type": "object", "default": { "x": 0.5, "y": 0.5 } },
+		"caption": { "type": "string", "default": "Caption or mention - Author’s credit" },
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-framed-image-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

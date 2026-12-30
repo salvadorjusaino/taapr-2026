@@ -1,0 +1,247 @@
+.tabs {
+	--tabs-space: 150px;
+	--tabs-gutter: 15px;
+	--tabs-line: 20px;
+	box-sizing: border-box;
+	width: 100%;
+	color: var(--color-dark-gray, #373737);
+	text-align: center;
+}
+
+.tabs__inner {
+    display: flex;
+    justify-content: center;
+	width: 100%;
+    background-color: var(--color-background-off-white, #F2EFEE);
+	max-width: var(--content-max-width, 100vw);
+	padding: var(--tabs-space) 15px;
+}
+
+.tabs .bct {
+	position: relative;
+	width: 100%;
+    max-width: 1000px;
+}
+
+.tabs .swiper-tabs {
+	width: 100%;
+	margin: 0 auto;
+	padding: 0 15px;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+.tabs .swiper-slide {
+	flex: 0 0 100%;
+	width: 100%;
+	height: auto;
+}
+
+.tabs .bct__text {
+	margin: 0;
+	font-family: var(--font-proxima-sera, "proxima-sera", serif);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 25px;
+    line-height: 33px;
+    text-align: center;
+    letter-spacing: 0.02em;
+	text-align: center;
+	color: inherit;
+}
+
+.tabs .bct__text a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+.tabs .bct .swiper-pagination {
+	position: static;
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+	width: auto;
+	margin: 30px 0 0;
+	transform: none;
+}
+
+.tabs .bct .swiper-pagination-bullet {
+	position: relative;
+	width: 6px;
+	height: 6px;
+	margin: 0;
+	border-radius: 50%;
+	background-color: var(--color-light-gray, #BEBEBE);
+	opacity: 1;
+	transition: background-color 0.3s ease;
+}
+
+.tabs .bct .swiper-pagination-bullet::after {
+	content: "";
+	position: absolute;
+	inset: -8px -5px;
+}
+
+.tabs .bct .swiper-pagination-bullet-active {
+	background-color: var(--color-dark-gray, #373737);
+}
+
+.tabs .bct__nav {
+	width: 100%;
+	margin: 5px 0 0;
+	overflow: hidden;
+	touch-action: pan-y;
+}
+
+.tabs .bct__list {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	transition-property: transform;
+	transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tabs .bct__nav.swiper-initialized .bct__list {
+	justify-content: flex-start;
+}
+
+.tabs .bct__tab {
+	position: relative;
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 8px 0;
+	border: 0;
+	background: none;
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
+	font-style: normal;
+	font-weight: 400;
+	font-size: 14px;
+	line-height: 23px;
+	letter-spacing: 0.02em;
+	text-transform: none;
+	white-space: nowrap;
+	color: var(--color-light-gray, #BEBEBE);
+	cursor: pointer;
+	transition: color 0.3s ease;
+}
+
+.tabs .bct__tab span {
+	position: relative;
+	display: block;
+}
+
+.tabs .bct__tab span::after {
+	content: "";
+	position: absolute;
+	top: var(--tabs-line);
+	right: 0;
+	left: 0;
+	height: 1px;
+	background-color: currentColor;
+}
+
+.tabs .bct__tab.is-active {
+	color: var(--color-dark-gray, #373737);
+}
+
+.tabs .is-ready .bct__tab span::after {
+	background-color: var(--color-light-gray, #BEBEBE);
+}
+
+.tabs .bct__tab:focus-visible {
+	outline: 1px solid var(--color-dark-gray, #373737);
+	outline-offset: -1px;
+}
+
+.tabs .bct__indicator {
+	position: absolute;
+	top: var(--tabs-line);
+	left: 0;
+	width: 0;
+	height: 1px;
+	background-color: var(--color-dark-gray, #373737);
+	pointer-events: none;
+}
+
+@media (hover: hover) {
+	.tabs .bct__tab:not(.is-active):hover {
+		color: var(--color-medium-gray, #626262);
+	}
+}
+
+@media (min-width: 768px) {
+	.tabs {
+		--tabs-space: 140px;
+		--tabs-gutter: 20px;
+	}
+
+    .tabs .swiper-tabs {
+        padding: 0 30px;
+    }
+
+	.tabs .bct__text {
+        font-size: 36px;
+        line-height: 47px;
+	}
+
+	.tabs .bct .swiper-pagination {
+		display: none;
+	}
+
+	.tabs .bct__nav {
+		margin-top: 17px;
+		padding: 0 var(--tabs-gutter);
+		box-sizing: border-box;
+	}
+
+	.tabs .bct__list {
+		flex-wrap: wrap;
+		gap: 0 40px;
+	}
+}
+
+/* (WordPress admin) */
+
+.tabs .bct--editor .bct__nav {
+	padding: 0 var(--tabs-gutter);
+	box-sizing: border-box;
+}
+
+.tabs .bct--editor .bct__list {
+	flex-wrap: wrap;
+	gap: 0 40px;
+}
+
+.tabs .bct--editor .bct__text {
+	max-width: 760px;
+	margin: 0 auto;
+	padding: 0 var(--tabs-gutter);
+}
+
+.tabs .bct--editor .bct__tab span {
+	min-width: 20px;
+}
+
+.taapr-tabs-editor__item {
+	margin-bottom: 16px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--color-light-gray, #BEBEBE);
+}
+
+.taapr-tabs-editor__row {
+	display: flex;
+	gap: 4px;
+	margin-top: 8px;
+}
+
+.taapr-tabs-editor__spacer {
+	height: 12px;
+}
+
+.taapr-tabs-editor__preview {
+	display: block;
+	width: 100%;
+	height: auto;
+}

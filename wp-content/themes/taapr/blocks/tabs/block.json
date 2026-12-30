@@ -1,45 +1,66 @@
 {
-    "$schema": "https://schemas.wp.org/trunk/block.json",
-    "apiVersion": 3,
-    "name": "taapr/tabs",
-    "title": "Tabs",
-    "category": "design",
-    "icon": "index-card",
-    "description": "Tabs with an elastic indicator and text that appears line by line.",
-    "attributes": {
-        "label": {
-            "type": "string",
-            "default": "Tabs"
-        },
-        "reveal": {
-            "type": "string",
-            "default": "lines",
-            "enum": [
-                "lines",
-                "words",
-                "chars"
-            ]
-        },
-        "tabs": {
-            "type": "array",
-            "items": {
-                "type": "object"
-            },
-            "default": [
-                {
-                    "title": "Tab 1",
-                    "text": "Write the content of the first tab here."
-                },
-                {
-                    "title": "Tab 2",
-                    "text": "Write the content of the second tab here."
-                }
-            ]
-        }
-    },
-    "supports": {
-        "html": false
-    },
-    "editorScript": "file:./editor.js",
-    "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/tabs",
+	"version": "1.2.2",
+	"title": "Tabs",
+	"category": "design",
+	"icon": "index-card",
+	"description": "Tabs with an elastic indicator and text that appears line by line. On phones the names slide and the text can be swiped.",
+	"keywords": [
+		"taapr",
+		"tabs",
+		"text",
+		"slider"
+	],
+	"textdomain": "taapr",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "Tabs"
+		},
+		"reveal": {
+			"type": "string",
+			"default": "lines",
+			"enum": [
+				"lines",
+				"words",
+				"chars"
+			]
+		},
+		"tabs": {
+			"type": "array",
+			"items": {
+				"type": "object"
+			},
+			"default": [
+				{
+					"title": "Tab 1",
+					"text": "Write the content of the first tab here. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+				},
+				{
+					"title": "Tab 2",
+					"text": "Write the content of the second tab here. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
+				}
+			]
+		},
+		"preview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-tabs-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

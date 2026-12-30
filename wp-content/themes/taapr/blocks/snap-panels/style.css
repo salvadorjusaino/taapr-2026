@@ -1,0 +1,499 @@
+/*
+ * TAAPR – Snap panels (taapr/snap-panels): full-screen image or video panels with a title and a button
+ *
+ * FRONT END. Mobile first: sections 1 to 7 are the base, for phones. Sections 8 and 9 only add what
+ * changes on larger screens.
+ *
+ *  1. Variables
+ *  2. Panels
+ *  3. Image or video
+ *  4. Title
+ *  5. Button
+ *  6. Blur between panels
+ *  7. Sections before and after the block
+ *  8. Tablet, from 768px
+ *  9. Desktop, from 992px
+ *
+ * EDITOR. In its own block at the end of the file.
+ *
+ * Classes added by initSnapPanels() (main.js):
+ *   .snap-panels         is-ready, is-touch (touch screens), is-ending (the last panel is leaving)
+ *   .snap-panels__panel  is-active, is-leaving, is-last-out (leaving towards another section)
+ *   next section         is-above-snap
+ */
+
+
+/* ==========================================================================
+   1. Variables
+   ========================================================================== */
+
+.snap-panels {
+	/* Same heights as reveal-heading-text: the screen, with a minimum */
+	--snap-panels-height: max(600px, 100svh);
+	/* Space at the sides of the title */
+	--snap-panels-gutter: 15px;
+	/* How much of the first panel shows, blurred, at the bottom of the section before */
+	--snap-panels-peek: 5svh;
+	/* Extra image above and below the screen, only for iPhone and iPad */
+	--snap-panels-bleed-top: 0px;
+	--snap-panels-bleed-bottom: 0px;
+	/* Motion of the titles. If out or stagger change, change OUT and STAGGER in initSnapPanels() */
+	--snap-panels-out: 0.35s;
+	--snap-panels-in: 0.6s;
+	--snap-panels-stagger: 0.03s;
+}
+
+/*
+ * iPhone and iPad: Safari shows the page behind its translucent bars, outside the height that CSS calls
+ * the screen (100svh). The panels are taller there, so the image also fills the space behind the bars.
+ */
+@supports (-webkit-touch-callout: none) {
+	.snap-panels {
+		--snap-panels-bleed-top: 120px;
+		--snap-panels-bleed-bottom: 130px;
+	}
+}
+
+
+/* ==========================================================================
+   2. Panels
+   ========================================================================== */
+
+.snap-panels {
+	position: relative;
+	color: var(--color-white, #ffffff);
+	text-align: center;
+}
+
+.snap-panels *,
+.snap-panels *::before,
+.snap-panels *::after {
+	box-sizing: border-box;
+}
+
+.snap-panels__panel {
+	position: relative;
+	margin: 0;
+	overflow: hidden;
+}
+
+/* Title in the middle of the screen, button lower down */
+.snap-panels__content {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: var(--snap-panels-height);
+	padding: 0 var(--snap-panels-gutter);
+}
+
+/* With the effect */
+.snap-panels.is-ready {
+	margin-top: calc(var(--snap-panels-peek) * -1);
+}
+
+.snap-panels.is-ready .snap-panels__panel {
+	height: calc(var(--snap-panels-height) + var(--snap-panels-bleed-top) + var(--snap-panels-bleed-bottom));
+	/* The panel stops with the extra image above the top of the screen */
+	scroll-margin-top: calc(var(--snap-panels-bleed-top) * -1);
+}
+
+/* Titles and buttons stay in place, above the blur */
+.snap-panels.is-ready .snap-panels__content {
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 3;
+	height: 100svh; /* the screen, also when the panel is taller */
+	pointer-events: none;
+}
+
+.snap-panels.is-ready .is-active .snap-panels__content {
+	pointer-events: auto;
+}
+
+
+/* ==========================================================================
+   3. Image or video
+   ========================================================================== */
+
+.snap-panels__media {
+	position: absolute;
+	inset: 0;
+	background-color: var(--color-dark-gray, #373737);
+}
+
+/* Dark veil */
+.snap-panels__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-color: #000;
+	opacity: var(--snap-panels-overlay, 0.4);
+}
+
+.snap-panels__media img,
+.snap-panels__media video {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+	object-position: var(--snap-panels-pos, 50% 50%);
+}
+
+/* Over its cover image */
+.snap-panels__media video {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* iPhone in Low Power Mode: no play button over the video, the cover stays */
+.snap-panels__media video::-webkit-media-controls-start-playback-button {
+	display: none !important;
+	-webkit-appearance: none;
+}
+
+
+/* ==========================================================================
+   4. Title
+   ========================================================================== */
+
+.snap-panels__title {
+	max-width: 100%;
+	margin: 0;
+	font-family: var(--font-proxima-sera, "proxima-sera", serif);
+	font-style: normal;
+	font-weight: 300;
+	font-size: 60px;
+	line-height: 82px;
+	text-align: center;
+	letter-spacing: 0.02em;
+	color: inherit;
+	overflow-wrap: break-word;
+}
+
+/* Mask of each word. The padding keeps accents and descenders from being cut off. */
+.snap-panels.is-ready .snap-panels__word {
+	display: inline-block;
+	max-width: 100%;
+	margin: -0.15em -0.05em;
+	padding: 0.15em 0.05em;
+	overflow: hidden;
+	vertical-align: top;
+}
+
+/* Waiting: out of the mask. --dir is 1 scrolling down (comes in from below) and -1 scrolling up. */
+.snap-panels.is-ready .snap-panels__word-inner {
+	display: inline-block;
+	transform: translateY(calc(var(--dir, 1) * 130%));
+}
+
+.snap-panels.is-ready .is-active .snap-panels__word-inner {
+	transform: none;
+	transition: transform var(--snap-panels-in) cubic-bezier(0.16, 1, 0.3, 1);
+	transition-delay: calc(var(--snap-panels-wait, 0s) + var(--i) * var(--snap-panels-stagger));
+}
+
+.snap-panels.is-ready .is-leaving .snap-panels__word-inner {
+	transform: translateY(calc(var(--dir, 1) * -130%));
+	transition: transform var(--snap-panels-out) cubic-bezier(0.7, 0, 0.84, 0);
+	transition-delay: calc(var(--i) * var(--snap-panels-stagger));
+}
+
+/* Leaving towards the section before or after: quicker, so it does not sit over it */
+.snap-panels.is-ready .is-leaving.is-last-out .snap-panels__word-inner {
+	transition-duration: 0.25s;
+}
+
+.snap-panels.is-ready .is-last-out .snap-panels__title {
+	opacity: 0;
+	transition: opacity 0.2s linear;
+}
+
+
+/* ==========================================================================
+   5. Button
+   Its hover is global: .btn-animate-chars in the theme stylesheet. Here, only its look.
+   ========================================================================== */
+
+.snap-panels .snap-panels__button {
+	position: absolute;
+	bottom: 14.7%;
+	left: 50%;
+	display: block;
+	max-width: calc(100% - 30px);
+	padding: 15px 25px;
+	border-radius: 4px;
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
+	font-style: normal;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 14px;
+	letter-spacing: 0.02em;
+	color: var(--color-white, #ffffff);
+	text-decoration: none;
+	transform: translateX(-50%);
+}
+
+.snap-panels .snap-panels__button:focus-visible {
+	outline: 1px solid var(--color-white, #ffffff);
+	outline-offset: 4px;
+}
+
+.snap-panels .btn-animate-chars__bg {
+	position: absolute;
+	inset: 0;
+	border-radius: 4px;
+	background-color: var(--color-background-button, rgba(255, 255, 255, 0.53));
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+}
+
+.snap-panels .btn-animate-chars:hover .btn-animate-chars__bg {
+	inset: 0.125em;
+}
+
+.snap-panels .btn-animate-chars__text {
+	position: relative;
+	display: block;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+/* With the effect: only the button of the active panel shows */
+.snap-panels.is-ready .snap-panels__button {
+	opacity: 0;
+	transform: translate(-50%, 20px);
+	transition: opacity 0.12s linear, transform 0s linear 0.12s;
+}
+
+.snap-panels.is-ready .is-active .snap-panels__button {
+	opacity: 1;
+	transform: translate(-50%, 0);
+	transition: opacity 0.3s linear 0.12s, transform 0.5s cubic-bezier(0.215, 0.61, 0.355, 1) 0.12s;
+}
+
+
+/* ==========================================================================
+   6. Blur between panels
+   initSnapPanels() changes --snap-panels-blur with the scroll.
+   ========================================================================== */
+
+.snap-panels__overlay {
+	display: none;
+}
+
+.snap-panels.is-ready .snap-panels__overlay {
+	--snap-panels-blur: 0px;
+
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 2;
+	display: block;
+	height: 100vh;
+	height: 100lvh;
+	-webkit-backdrop-filter: blur(var(--snap-panels-blur));
+	backdrop-filter: blur(var(--snap-panels-blur));
+	pointer-events: none;
+}
+
+/* While the last panel leaves, the blur ends a little below it: the rest of the page is not touched */
+.snap-panels.is-ending .snap-panels__overlay {
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--snap-panels-end) - 12svh), transparent var(--snap-panels-end));
+	mask-image: linear-gradient(to bottom, #000 calc(var(--snap-panels-end) - 12svh), transparent var(--snap-panels-end));
+}
+
+/*
+ * Touch screens: Safari on iOS 26 cuts fixed elements at its bars, so there the blur is a layer of the
+ * page, larger than the screen, that initSnapPanels() moves with the scroll.
+ */
+.snap-panels.is-ready.is-touch .snap-panels__overlay {
+	position: absolute;
+	height: var(--snap-panels-layer, 100lvh);
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
+
+/* ==========================================================================
+   7. Sections before and after the block
+   Their backgrounds stay under the blur, so the first and the last image fade into them.
+   Their content goes above it.
+   ========================================================================== */
+
+.snap-panels.is-ready + * {
+	z-index: auto;
+}
+
+:where(.is-above-snap),
+:where(.reveal-heading-text:has(+ .snap-panels.is-ready) .reveal-heading-text__inner) {
+	position: relative;
+	z-index: 3;
+}
+
+
+/* ==========================================================================
+   8. Tablet, from 768px
+   ========================================================================== */
+
+@media (min-width: 768px) {
+	.snap-panels {
+		--snap-panels-height: max(700px, 100svh);
+		--snap-panels-gutter: 40px;
+	}
+
+	.snap-panels__title {
+		font-size: 100px;
+		line-height: 122px;
+	}
+
+	.snap-panels .snap-panels__button {
+		font-size: 18px;
+		line-height: 20px;
+	}
+}
+
+
+/* ==========================================================================
+   9. Desktop, from 992px
+   ========================================================================== */
+
+@media (min-width: 992px) {
+	.snap-panels {
+		--snap-panels-height: max(900px, 100svh);
+	}
+}
+
+
+/* ============================================================================
+   ============================================================================
+
+   EDITOR (WordPress admin)
+   Everything from here to the end is only for the editor. The front end does not use it.
+
+   ============================================================================
+   ============================================================================ */
+
+/* Fixed height, as in reveal-heading-text */
+.editor-styles-wrapper .snap-panels {
+	--snap-panels-height: 800px;
+}
+
+/* Panel without image or video yet */
+.snap-panels .snap-panels__panel.is-empty {
+	color: var(--color-dark-gray, #373737);
+}
+
+.snap-panels .is-empty .snap-panels__media {
+	background-color: var(--color-background-off-white, #F2EFEE);
+	box-shadow: inset 0 -1px 0 var(--color-light-gray, #BEBEBE);
+}
+
+.snap-panels .is-empty .snap-panels__media::after {
+	content: none;
+}
+
+.snap-panels .is-empty .snap-panels__button {
+	color: inherit;
+}
+
+.snap-panels .is-empty .btn-animate-chars__bg {
+	box-shadow: 0 0 0 1px var(--color-light-gray, #BEBEBE);
+}
+
+/* Choose, replace or remove the image or video. Above the title, so it never covers it. */
+.snap-panels-editor__media {
+	position: absolute;
+	top: 32px;
+	right: 0;
+	left: 0;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	pointer-events: none;
+}
+
+.is-empty .snap-panels-editor__media {
+	top: 90px;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.snap-panels-editor__icon {
+	display: block;
+	width: 118px;
+	height: 92px;
+	fill: none;
+	stroke: var(--color-light-gray, #BEBEBE);
+	stroke-width: 4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.snap-panels-editor__button {
+	margin: 0;
+	padding: 7px 14px;
+	border: 1px solid var(--color-medium-gray, #626262);
+	border-radius: 100px;
+	background-color: var(--color-white, #ffffff);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+	font-weight: 400;
+	font-size: 13px;
+	line-height: 16px;
+	letter-spacing: 0;
+	color: var(--color-dark-gray, #373737);
+	cursor: pointer;
+	pointer-events: auto;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.snap-panels-editor__button:hover {
+	background-color: var(--color-dark-gray, #373737);
+	color: var(--color-white, #ffffff);
+}
+
+.snap-panels-editor__button:focus-visible {
+	outline: 2px solid var(--color-white, #ffffff);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px var(--color-dark-gray, #373737);
+}
+
+/* Block settings, in the sidebar */
+.snap-panels-editor__row {
+	display: flex;
+	gap: 8px;
+}
+
+.snap-panels-editor__row .is-wide {
+	flex-grow: 1;
+	justify-content: center;
+}
+
+.snap-panels-editor__spacer {
+	height: 12px;
+}
+
+.snap-panels-editor__cover {
+	display: block;
+	width: 100%;
+	height: 100px;
+	margin-bottom: 8px;
+	border-radius: 2px;
+	object-fit: cover;
+}
+
+/* Picture of the block in the inserter */
+.snap-panels-editor__preview {
+	display: block;
+	width: 100%;
+	height: auto;
+}

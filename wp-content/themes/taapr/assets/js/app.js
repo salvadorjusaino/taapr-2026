@@ -721,6 +721,50 @@ function initBunnyPlayerBasic () {
 };
 
 /**
+ * Reproduce los videos solo cuando son visibles en pantalla.
+ * Carga el video desde data-src la primera vez que aparece (lazy load).
+ *
+ * @param {ParentNode} contenedor Elemento donde buscar los videos.
+ */
+function initLazyVideos(contenedor = document) {
+    const videos = contenedor.querySelectorAll('video.rsfv-video');
+
+    if (!videos.length) {
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                const video = entry.target;
+
+                if (entry.isIntersecting) {
+                    // Asigna el src real solo la primera vez.
+                    if (!video.src && video.dataset.src) {
+                        video.src = video.dataset.src;
+                    }
+
+                    // play() puede fallar si el navegador bloquea el autoplay.
+                    video.play().then(() => {
+                        video.classList.remove('is-paused');
+                        video.classList.add('is-playing');
+                    }).catch(() => { });
+                } else {
+                    video.pause();
+                    video.classList.remove('is-playing');
+                    video.classList.add('is-paused');
+                }
+            });
+        },
+        {
+            threshold: 0.1, // Se activa cuando el 10% del video es visible.
+        }
+    );
+
+    videos.forEach((video) => observer.observe(video));
+}
+
+/**
  * Initialize the preview follower functionality
  */
 function initPreviewFollower() {
@@ -2171,6 +2215,8 @@ function initTabFooterSystem() {
 
         tabs.forEach(function (tab, i) {
             tab.addEventListener("click", function () { show(i); });
+            tab.addEventListener('mouseenter', function () { show(i); });
+            tab.addEventListener('mouseleave', function () { show(i); });
         });
 
         moveIndicator(tabs[0], true);
@@ -2397,14 +2443,16 @@ const initGlobalOnce = () => {
     revealSnapBlocksOnScroll();
 
     // initHeroReveal(); // ::white_check_mark:
-    initLogoRevealLoader(); // ::white_check_mark:
-    pageTransition(); // ::white_check_mark:
+    //initLogoRevealLoader(); // ::white_check_mark:
+    // pageTransition(); // ::white_check_mark:
     initTwostepScalingNavigation();  // ::white_check_mark:
     initCopyEmailClipboard();  // ::white_check_mark:
 
     //initScrollToTopOnLoad(initHeroReveal);
 
     initTextRevealOnScroll();
+
+    has("[data-reveal-heading-text]") && initRevealHeadingText();
 
     // Initialize global scripts.
     // resetBlocks();
@@ -2413,6 +2461,7 @@ const initGlobalOnce = () => {
     // initSnapBlocks();
     initButtonCharacterStagger();
     initBunnyPlayerBasic();
+    initLazyVideos();
     initRelatedPosts();
     initMarqueeScrollDirection();
     initStickyStepsBasic();

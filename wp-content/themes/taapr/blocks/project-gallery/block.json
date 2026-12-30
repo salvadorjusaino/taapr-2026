@@ -1,82 +1,52 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "taapr/project-gallery",
-  "title": "Project Gallery",
-  "category": "taapr",
-  "icon": "images-alt2",
-  "description": "Left-aligned title, tags and description followed by a horizontally scrolling row of landscape and portrait images, each with a caption.",
-  "keywords": [
-    "project",
-    "gallery",
-    "carousel",
-    "slider",
-    "images",
-    "caption",
-    "title",
-    "tags",
-    "case study"
-  ],
-  "textdomain": "taapr",
-  "attributes": {
-    "isPreview": {
-      "type": "boolean",
-      "default": false
-    },
-    "align": {
-      "type": "string",
-      "default": "full"
-    },
-    "title": {
-      "type": "string",
-      "default": ""
-    },
-    "titleLevel": {
-      "type": "number",
-      "default": 2
-    },
-    "titleUrl": {
-      "type": "string",
-      "default": ""
-    },
-    "titleNewTab": {
-      "type": "boolean",
-      "default": false
-    },
-    "tags": {
-      "type": "string",
-      "default": ""
-    },
-    "description": {
-      "type": "string",
-      "default": ""
-    },
-    "items": {
-      "type": "array",
-      "items": {
-        "type": "object"
-      },
-      "default": []
-    }
-  },
-  "supports": {
-    "align": [
-      "full"
-    ],
-    "anchor": true,
-    "html": false,
-    "color": {
-      "background": true,
-      "text": true
-    }
-  },
-  "example": {
-    "attributes": {
-      "isPreview": true
-    },
-    "viewportWidth": 1440
-  },
-  "editorScript": "file:./editor.js",
-  "style": "file:./style.css",
-  "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/project-gallery",
+	"version": "1.0.2",
+	"title": "Project gallery",
+	"category": "media",
+	"icon": "format-gallery",
+	"description": "Project name with link, services and text, above an infinite drag slider of images or videos in portrait or landscape format, each with a caption.",
+	"keywords": [ "taapr", "project", "gallery", "carousel", "slider", "video" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"title": { "type": "string", "default": "Lorem ipsum dolor\nsit ametconsectetur" },
+		"link": { "type": "string", "default": "" },
+		"newTab": { "type": "boolean", "default": false },
+		"tags": { "type": "string", "default": "Luxury Hospitality\nPublic Relations\nPartnerships" },
+		"text": { "type": "string", "default": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." },
+		"items": {
+			"type": "array",
+			"items": {
+				"type": "object"
+			},
+			"default": [
+				{ "format": "landscape" },
+				{ "format": "portrait" },
+				{ "format": "landscape" }
+			]
+		},
+		"parallaxAmount": { "type": "number", "default": 5 },
+		"lerp": { "type": "number", "default": 0.14 },
+		"dragLerp": { "type": "number", "default": 0.5 },
+		"friction": { "type": "number", "default": 0.93 },
+		"entryAnimation": { "type": "boolean", "default": false },
+		"showCursor": { "type": "boolean", "default": true },
+		"cursorLabel": { "type": "string", "default": "Drag" },
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-project-gallery-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

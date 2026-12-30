@@ -654,3 +654,106 @@ add_action( 'wp_default_scripts', function ( $scripts ) {
         }
     }
 } );
+
+if ( ! function_exists( 'taapr_get_attachment_image_full_clean' ) ) {
+	/**
+	 * Devuelve una imagen de attachment (img) en tamaño full,
+	 * solo con src (sin srcset, sizes ni style).
+	 *
+	 * @param int    $attachment_id ID del attachment.
+	 * @param string $class         Clase CSS para la imagen.
+	 * @param string $alt           Alt opcional (si viene vacío se intenta obtener del attachment).
+	 * @return string|false HTML de la imagen o false si no se puede generar.
+	 */
+	function taapr_get_attachment_image_full_clean( $attachment_id, $class = 'attachment-full size-full', $alt = '' ) {
+
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $attachment_id || 'attachment' !== get_post_type( $attachment_id ) ) {
+			return false;
+		}
+
+		$alt = (string) $alt;
+		if ( '' === $alt ) {
+			$alt = (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+			if ( '' === $alt ) {
+				$alt = get_the_title( $attachment_id );
+			}
+		}
+
+		$limpiar_atributos = static function ( $attr ) {
+			unset( $attr['srcset'], $attr['sizes'], $attr['style'] );
+			return $attr;
+		};
+
+		add_filter( 'wp_calculate_image_srcset', '__return_false', 99 );
+		add_filter( 'wp_get_attachment_image_attributes', $limpiar_atributos, 99 );
+
+		$html = wp_get_attachment_image(
+			$attachment_id,
+			'full',
+			false,
+			array(
+				'alt'   => wp_strip_all_tags( $alt ),
+				'class' => $class,
+			)
+		);
+
+		remove_filter( 'wp_calculate_image_srcset', '__return_false', 99 );
+		remove_filter( 'wp_get_attachment_image_attributes', $limpiar_atributos, 99 );
+
+		return $html ? $html : false;
+	}
+}
+
+
+
+if ( ! function_exists( 'taapr_the_featured_image_full' ) ) {
+	/**
+	 * Imprime la imagen destacada de un post en su tamaño original,
+	 * solo con src (sin srcset, sizes ni style).
+	 *
+	 * @param int $post_id ID del post.
+	 * @return bool True si imprimió la imagen, false en caso contrario.
+	 */
+	function taapr_the_featured_image_full( $post_id, $class = 'attachment-full size-full' ) {
+		$post_id = absint( $post_id );
+
+		if ( ! $post_id || ! get_post( $post_id ) || ! has_post_thumbnail( $post_id ) ) {
+			return false;
+		}
+
+		$thumbnail_id = get_post_thumbnail_id( $post_id );
+		$alt          = get_post_meta( $thumbnail_id, '_wp_attachment_image_alt', true );
+
+		if ( empty( $alt ) ) {
+			$alt = get_the_title( $post_id );
+		}
+
+		$limpiar_atributos = static function ( $attr ) {
+			unset( $attr['srcset'], $attr['sizes'], $attr['style'] );
+			return $attr;
+		};
+
+		add_filter( 'wp_calculate_image_srcset', '__return_false', 99 );
+		add_filter( 'wp_get_attachment_image_attributes', $limpiar_atributos, 99 );
+
+		$html = wp_get_attachment_image(
+			$thumbnail_id,
+			'full',
+			false,
+			array( 'alt' => wp_strip_all_tags( $alt ), 'class' => $class )
+		);
+
+		remove_filter( 'wp_calculate_image_srcset', '__return_false', 99 );
+		remove_filter( 'wp_get_attachment_image_attributes', $limpiar_atributos, 99 );
+
+		if ( ! $html ) {
+			return false;
+		}
+
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		return true;
+	}
+}

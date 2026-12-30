@@ -1,0 +1,244 @@
+/* TAAPR – Reveal heading text (taapr/reveal-heading-text): rotating headline + optional text + links with arrows */
+.reveal-heading-text {
+    --reveal-heading-text-bg: var(--color-background-off-white, #F2EFEE);
+	/* Motion */
+	--reveal-heading-text-out: 0.6s;
+	--reveal-heading-text-in: 0.9s;
+	--reveal-heading-text-stagger: 0.06s;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 600px;
+	min-height: max(600px, 100svh);
+    padding: 0px 0px;
+	box-sizing: border-box;
+	background-color: var(--reveal-heading-text-bg, #F2EFEE);
+    color: var(--color-dark-gray, #373737);
+	text-align: center;
+}
+
+.reveal-heading-text *,
+.reveal-heading-text *::before,
+.reveal-heading-text *::after {
+	box-sizing: border-box;
+}
+
+.reveal-heading-text__inner {
+	width: 100%;
+	max-width: var(--content-max-width, 100vw);
+	margin: 0px;
+	padding: 0px 15px;
+}
+
+.reveal-heading-text__title {
+	position: relative;
+	width: 100%;
+	margin: 0;
+	font-family: var(--font-proxima-sera, "proxima-sera", serif);
+    font-style: normal;
+    font-weight: 300;
+    font-size: 38px;
+    line-height: 40px;
+    letter-spacing: 0.02em;
+	color: inherit;
+}
+
+.reveal-heading-text__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	-webkit-clip-path: inset(50%);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/*
+ * All phrases share one grid cell, so the height is always that of the longest one and
+ * the links never jump. They sit on the bottom line: a one-line phrase stays next to the
+ * links, and a two-line phrase grows upwards.
+ */
+.reveal-heading-text__stage {
+	display: grid;
+	align-items: end;
+}
+
+.reveal-heading-text__phrase {
+	grid-area: 1 / 1;
+	min-width: 0;
+	visibility: hidden;
+}
+
+.reveal-heading-text__phrase.is-active,
+.reveal-heading-text__phrase.is-leaving {
+	visibility: visible;
+}
+
+/* Mask of each word. The padding keeps accents and descenders from being cut off. */
+.reveal-heading-text__word {
+	display: inline-block;
+	max-width: 100%;
+	margin: -0.15em -0.05em;
+	padding: 0.15em 0.05em;
+	overflow: hidden;
+	vertical-align: top;
+}
+
+/* Waiting: below the mask. No transition here, so a word that left returns here unseen. */
+.reveal-heading-text__word-inner {
+	display: inline-block;
+	transform: translateY(130%);
+}
+
+.reveal-heading-text__phrase.is-active .reveal-heading-text__word-inner {
+	transform: none;
+	transition: transform var(--reveal-heading-text-in) cubic-bezier(0.16, 1, 0.3, 1);
+	transition-delay: calc(var(--reveal-heading-text-wait, 0s) + var(--i) * var(--reveal-heading-text-stagger));
+}
+
+.reveal-heading-text__phrase.is-leaving .reveal-heading-text__word-inner {
+	transform: translateY(-130%);
+	transition: transform var(--reveal-heading-text-out) cubic-bezier(0.7, 0, 0.84, 0);
+	transition-delay: calc(var(--i) * var(--reveal-heading-text-stagger));
+}
+
+/* Text (optional) */
+.reveal-heading-text__text {
+    max-width: 650px;
+    margin: 20px auto 0px;
+    text-wrap: pretty;
+    font-family: var(--font-quasimoda, "quasimoda", sans-serif);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 22px;
+    text-align: center;
+    letter-spacing: 0.02em;
+    color: inherit;
+}
+
+.reveal-heading-text__text a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+/* Links */
+.reveal-heading-text__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px 25px;
+	margin: 20px 0px 0px;
+	padding: 0;
+	list-style: none;
+}
+
+.reveal-heading-text__links li {
+	margin: 0;
+	padding: 0;
+}
+
+.reveal-heading-text__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0px 0px;
+	font-family: var(--font-quasimoda,  "quasimoda", sans-serif);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 23px;
+    letter-spacing: 0.02em;
+	color: inherit;
+	text-decoration: none;
+}
+
+/* The hover motion is global: .link-arrow in the theme stylesheet */
+.reveal-heading-text__arrow {
+	display: inline-flex;
+    margin-top: 2px;
+	flex: none;
+}
+
+.reveal-heading-text__link:focus-visible {
+	outline: 1px solid currentColor;
+	outline-offset: 4px;
+}
+
+/* Reduced motion: a plain fade, nothing slides */
+@media (prefers-reduced-motion: reduce) {
+	.reveal-heading-text__phrase .reveal-heading-text__word-inner,
+	.reveal-heading-text__phrase.is-active .reveal-heading-text__word-inner,
+	.reveal-heading-text__phrase.is-leaving .reveal-heading-text__word-inner {
+		transform: none;
+		transition: none;
+	}
+
+	.reveal-heading-text__phrase {
+		opacity: 0;
+	}
+
+	.reveal-heading-text__phrase.is-active {
+		opacity: 1;
+		transition: opacity 0.5s linear var(--reveal-heading-text-wait, 0s);
+	}
+
+	.reveal-heading-text__phrase.is-leaving {
+		opacity: 0;
+		transition: opacity 0.4s linear;
+	}
+}
+
+/* Tablet */
+@media (min-width: 768px) {
+
+    .reveal-heading-text {
+        padding: 100px 40px;
+        min-height: 700px;
+        min-height: max(700px, 100svh);
+    }
+
+    .reveal-heading-text__inner {
+        padding: 0px;
+    }
+
+    .reveal-heading-text__title {
+        font-size: 59px;
+        line-height: 59px;
+    }
+
+    .reveal-heading-text__text {
+        font-size: 18px;
+        line-height: 28px;
+    }
+
+    .reveal-heading-text__link {
+        font-size: 14px;
+        line-height: 23px;
+    }
+
+    .reveal-heading-text__links {
+        gap: 10px 50px;
+    }
+}
+
+/* Desktop */
+@media (min-width: 992px) {
+    .reveal-heading-text {
+        min-height: 900px;
+        min-height: max(900px, 100svh);
+    }
+
+    .reveal-heading-text__title {
+        font-size: 75px;
+        line-height: 75px;
+    }
+}
+
+/* Editor only: fixed height, so the block does not fill the whole canvas */
+.editor-styles-wrapper .reveal-heading-text {
+    min-height: 800px;
+}

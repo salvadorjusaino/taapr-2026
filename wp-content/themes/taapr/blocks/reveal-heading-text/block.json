@@ -1,0 +1,69 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/reveal-heading-text",
+	"version": "1.0.0",
+	"title": "Reveal heading text",
+	"category": "text",
+	"icon": "heading",
+	"description": "Home hero: a headline that rotates between two or more phrases, word by word, plus an optional text and a row of links with arrows.",
+	"keywords": [
+		"taapr",
+		"hero",
+		"headline",
+		"rotating",
+		"animation"
+	],
+	"textdomain": "taapr",
+	"attributes": {
+		"phrases": {
+			"type": "array",
+			"default": [
+				"We build influence.",
+				"We create cultural momentum."
+			]
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"links": {
+			"type": "array",
+			"default": [
+				{ "label": "Our work", "url": "", "newTab": false },
+				{ "label": "About us", "url": "", "newTab": false },
+				{ "label": "Contact", "url": "", "newTab": false }
+			]
+		},
+		"headingLevel": {
+			"type": "number",
+			"default": 1
+		},
+		"interval": {
+			"type": "number",
+			"default": 3
+		},
+		"loop": {
+			"type": "boolean",
+			"default": true
+		},
+		"preview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "reveal-heading-text-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
+}

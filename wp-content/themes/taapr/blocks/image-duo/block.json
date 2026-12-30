@@ -1,61 +1,37 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "taapr/image-duo",
-  "title": "Image Duo",
-  "category": "media",
-  "icon": "images-alt",
-  "description": "Two equal portrait images side by side with wide margins, each with its own caption or credit line below. One column on mobile.",
-  "keywords": [
-    "image",
-    "duo",
-    "pair",
-    "two",
-    "diptych",
-    "portrait",
-    "caption",
-    "credit",
-    "gallery"
-  ],
-  "textdomain": "taapr",
-  "attributes": {
-    "align": {
-      "type": "string",
-      "default": "full"
-    },
-    "items": {
-      "type": "array",
-      "items": {
-        "type": "object"
-      },
-      "default": [
-        {
-          "imageId": 0,
-          "imageUrl": "",
-          "imageAlt": "",
-          "caption": ""
-        },
-        {
-          "imageId": 0,
-          "imageUrl": "",
-          "imageAlt": "",
-          "caption": ""
-        }
-      ]
-    }
-  },
-  "supports": {
-    "align": [
-      "full"
-    ],
-    "anchor": true,
-    "html": false,
-    "color": {
-      "background": true,
-      "text": true
-    }
-  },
-  "editorScript": "file:./editor.js",
-  "style": "file:./style.css",
-  "render": "file:./render.php"
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/image-duo",
+	"version": "1.1.1",
+	"title": "Image Duo",
+	"category": "taapr",
+	"icon": "images-alt",
+	"description": "Two equal portrait images or videos side by side with wide margins, each with its own caption or credit line below. One column on mobile.",
+	"keywords": [ "image", "video", "duo", "pair", "two", "diptych", "portrait", "caption", "credit", "gallery" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"items": {
+			"type": "array",
+			"items": { "type": "object" },
+			"default": [
+				{ "imageId": 0, "imageUrl": "", "imageAlt": "", "videoId": 0, "videoUrl": "", "caption": "Caption or mention - Author’s credit" },
+				{ "imageId": 0, "imageUrl": "", "imageAlt": "", "videoId": 0, "videoUrl": "", "caption": "Caption or mention - Author’s credit" }
+			]
+		},
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-image-duo-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
 }

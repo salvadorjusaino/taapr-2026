@@ -1,120 +1,163 @@
-/*
- * Bloque "Framed Image" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
- * Medidas tomadas del diseño de escritorio (lienzo de 1518 px de ancho), escaladas con vw.
- * Solo había diseño de escritorio: tablet y móvil usan las mismas proporciones, con márgenes menores en móvil.
- *   - fondo rgb(242, 239, 238), texto #373737, caption en gris claro
- *   - foto 3:2 (1248 × 830 px) con 8.9vw de margen a cada lado y 8vw arriba
- *   - caption a ≈ 1vw de la foto, alineado a su borde izquierdo, ancho máximo ≈ 39vw (2 líneas)
- *   - ≈ 5vw de aire bajo el caption
- *
- *   div.framed-image
- *     figure.framed-image__figure
- *       div.framed-image__media > img.framed-image__image
- *       figcaption.framed-image__caption
- */
-
-/* ---------- Móvil (base) ---------- */
-
 .framed-image {
-  --framed-image-font: "Jost", "Helvetica Neue", Arial, sans-serif;
-
-  /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
-  margin: 0;
-  padding: 10vw 4vw 8vw;
-  background-color: rgb(242 239 238);
-  color: #373737;
+	margin: 0;
+	padding: 10vw 15px 8vw;
+	background-color: var(--color-background-off-white, #F2EFEE);
+	color: var(--color-dark-gray, #373737);
 }
 
-/* <figure> trae 40px de margen lateral por defecto: fuera */
 .framed-image .framed-image__figure {
-  margin: 0;
+	margin: 0;
 }
 
-/* La foto llena la caja y se recorta con object-fit: cover */
 .framed-image .framed-image__media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  background: #d9d3cf; /* color mientras carga la imagen */
+	position: relative;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background-color: var(--color-light-gray, #BEBEBE);
 }
 
-.framed-image .framed-image__image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  margin: 0;
-  object-fit: cover;
+.framed-image .framed-image__media :is(.framed-image__image, .framed-image__video) {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+	object-fit: cover;
+	object-position: var(--framed-image-pos, 50% 50%);
 }
 
-/* Caption / crédito */
+.framed-image__video {
+	pointer-events: none;
+}
+
+.framed-image__video::-webkit-media-controls-start-playback-button {
+	display: none !important;
+	-webkit-appearance: none;
+}
+
 .framed-image .framed-image__caption {
-  margin: 12px 0 0;
-  padding: 0;
-  font-family: var(--framed-image-font);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.6;
-  letter-spacing: 0.03em;
-  text-align: left;
-  color: inherit;
-  opacity: 0.7;
+	margin: 10px 0 0;
+	padding: 0;
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
+	font-style: normal;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 18px;
+	letter-spacing: 0.02em;
+	text-align: left;
+	color: var(--color-medium-gray, #626262);
 }
 
 .framed-image .framed-image__caption a {
-  color: inherit;
+	color: inherit;
 }
-
-/* ---------- Tablet (768px en adelante) ---------- */
 
 @media (min-width: 768px) {
-  .framed-image {
-    padding: 8vw 8.9vw 5.1vw;
-  }
+	.framed-image {
+		padding: 150px 8.9vw;
+	}
 
-  .framed-image .framed-image__caption {
-    max-width: 39vw;
-    margin-top: 1vw;
-    font-size: clamp(10px, 0.9vw, 14px);
-  }
+	.framed-image .framed-image__media {
+		aspect-ratio: 3 / 2;
+	}
+
+	.framed-image .framed-image__caption {
+		max-width: max(450px, 39vw);
+		margin-top: 15px;
+	}
 }
 
-/* ---------- Escritorio (992px en adelante) ---------- */
+/* (WordPress admin) */
 
-@media (min-width: 992px) {
-  .framed-image .framed-image__caption {
-    font-size: clamp(11px, 0.75vw, 15px);
-  }
+.framed-image .framed-image__media.is-empty {
+	box-sizing: border-box;
+	border: 1px solid var(--color-light-gray, #BEBEBE);
+	background: none;
 }
 
-/* ---------- Editor ---------- */
-
-.editor-styles-wrapper .framed-image [data-rich-text-placeholder] {
-  opacity: 0.5;
+.framed-image-editor__media {
+	position: absolute;
+	top: 32px;
+	right: 10px;
+	left: 10px;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
 }
 
-.editor-styles-wrapper .framed-image .framed-image__placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.is-empty .framed-image-editor__media {
+	top: 0;
+	bottom: 0;
+	flex-flow: column nowrap;
+	gap: 20px;
 }
 
-/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
-.editor-styles-wrapper .framed-image .framed-image__actions {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  z-index: 2;
-  display: flex;
-  gap: 4px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
+.framed-image-editor__icon {
+	display: block;
+	width: 118px;
+	height: 92px;
+	fill: none;
+	stroke: var(--color-light-gray, #BEBEBE);
+	stroke-width: 4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
-.editor-styles-wrapper .framed-image .framed-image__media:hover .framed-image__actions,
-.editor-styles-wrapper .framed-image .framed-image__actions:focus-within {
-  opacity: 1;
+.framed-image-editor__button {
+	margin: 0;
+	padding: 7px 14px;
+	border: 1px solid var(--color-medium-gray, #626262);
+	border-radius: 100px;
+	background-color: var(--color-white, #ffffff);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+	font-weight: 400;
+	font-size: 13px;
+	line-height: 16px;
+	letter-spacing: 0;
+	color: var(--color-dark-gray, #373737);
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.framed-image-editor__button:hover {
+	background-color: var(--color-dark-gray, #373737);
+	color: var(--color-white, #ffffff);
+}
+
+.framed-image-editor__button:focus-visible {
+	outline: 2px solid var(--color-white, #ffffff);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px var(--color-dark-gray, #373737);
+}
+
+.framed-image-editor__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.framed-image-editor__spacer {
+	height: 12px;
+}
+
+.framed-image-editor__cover {
+	display: block;
+	width: 100%;
+	height: 100px;
+	margin-bottom: 8px;
+	border-radius: 2px;
+	object-fit: cover;
+}
+
+.framed-image-editor__preview {
+	display: block;
+	width: 100%;
+	height: auto;
 }

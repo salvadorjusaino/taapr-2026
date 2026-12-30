@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "taapr/project-feature",
+	"version": "1.2.1",
+	"title": "Project feature",
+	"category": "media",
+	"icon": "align-pull-left",
+	"description": "A project with a tall image or video on one side, and its name, services and text on the other. A switch swaps the sides.",
+	"keywords": [ "taapr", "project", "our work", "image", "video" ],
+	"textdomain": "taapr",
+	"attributes": {
+		"reversed": { "type": "boolean", "default": false },
+		"title": { "type": "string", "default": "Lorem ipsum dolor" },
+		"link": { "type": "string", "default": "" },
+		"newTab": { "type": "boolean", "default": false },
+		"tags": { "type": "string", "default": "Luxury Hospitality\nPublic Relations\nPartnerships" },
+		"text": { "type": "string", "default": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." },
+		"caption": { "type": "string", "default": "Caption or mention - Author’s credit" },
+		"imageId": { "type": "number", "default": 0 },
+		"imageUrl": { "type": "string", "default": "" },
+		"imageAlt": { "type": "string", "default": "" },
+		"videoId": { "type": "number", "default": 0 },
+		"videoUrl": { "type": "string", "default": "" },
+		"focalPoint": { "type": "object", "default": { "x": 0.5, "y": 0.5 } },
+		"preview": { "type": "boolean", "default": false }
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "taapr-project-feature-editor",
+	"editorStyle": "file:./style.css",
+	"render": "file:./render.php"
+}

@@ -1,343 +1,437 @@
-/*
- * Bloque "Project Gallery" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
- * Medidas tomadas del diseño (lienzo de 1449 px de ancho), escaladas con vw:
- *   - fondo rgb(242, 239, 238), texto #373737
- *   - texto alineado a la izquierda, sangrado ≈ 14.9vw; título serif ≈ 38px (≈2.62vw),
- *     etiquetas ≈ 11px en mayúsculas, descripción ≈ 17.5px (≈1.2vw), ~27em de ancho
- *   - fila de imágenes con scroll horizontal, 39px (2.7vw) desde el borde izquierdo, 20px entre ellas;
- *     todas de 505px de alto (≈34.9vw): horizontal 7:5 (706 px) y vertical ≈ 0.65 (329 px);
- *     la última se corta en el borde derecho para invitar a deslizar; esquinas de ≈ 6px
- *   - caption a ≈ 8px de la imagen, ≈ 12px
- *
- * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
- * Se pueden cambiar con las variables --project-gallery-title-font / --project-gallery-body-font.
- *
- *   div.project-gallery
- *     div.project-gallery__intro > h2.__title + p.__tags + p.__description
- *     div.project-gallery__track
- *       figure.project-gallery__item.is-landscape | .is-portrait
- *         div.project-gallery__media > img.project-gallery__image
- *         figcaption.project-gallery__caption
- */
-
-/* ---------- Móvil (base) ---------- */
-
 .project-gallery {
-    --project-gallery-title-font: "proxima-sera", sans-serif;
-    --project-gallery-body-font: "quasimoda", sans-serif;
-    /* Alto común de todas las imágenes */
-    --project-gallery-height: 260px;
-    --project-gallery-gap: 12px;
-    --project-gallery-gutter: 20px;
-
-    /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
-    margin: 0;
-    padding: 0px 0 0px;
-    background-color: rgb(242 239 238);
-    color: var(--color-dark-gray);
+	--project-gallery-top: 150px;
+	--project-gallery-bottom: 150px;
+	--project-gallery-gutter: 15px;
+	--project-gallery-text-gutter: var(--project-gallery-gutter);
+	--project-gallery-gap: 10px;
+	--project-gallery-wide: min(80vw, 701px);
+	--project-gallery-tall: calc(var(--project-gallery-wide) * 327 / 701);
+	--project-gallery-height: calc(var(--project-gallery-wide) * 502 / 701);
+	box-sizing: border-box;
+	width: 100%;
+	padding: var(--project-gallery-top) 0 var(--project-gallery-bottom);
+	overflow: hidden;
+	overflow: clip;
+	background-color: var(--color-background-off-white, #F2EFEE);
+	color: var(--color-dark-gray, #373737);
 }
 
-/* ----- Texto ----- */
-
-.project-gallery .project-gallery__intro {
-    max-width: 100%;
-    margin: 0 0 100px;
-    padding: 0 15px;
-    text-align: left;
+.project-gallery + .project-gallery {
+	padding-top: 0;
 }
 
-.project-gallery .project-gallery__title {
-    font-family: var(--project-gallery-title-font);
+.project-gallery *,
+.project-gallery *::before,
+.project-gallery *::after {
+	box-sizing: border-box;
+}
+
+.project-gallery__head {
+	margin: 0 var(--project-gallery-text-gutter);
+}
+
+.project-gallery__head + .project-gallery__slider {
+	margin-top: 100px;
+}
+
+.project-gallery__title {
+	margin: 0;
+	font-family: var(--font-proxima-sera, "proxima-sera", serif);
     font-style: normal;
     font-weight: 300;
     font-size: 32px;
     line-height: 38px;
     letter-spacing: 0.02em;
-    color: var(--color-dark-gray);
-    flex: none;
-    order: 0;
-    align-self: stretch;
-    flex-grow: 0;
-    margin: 0;
-    padding: 0;
+	text-align: left;
+	color: inherit;
+	overflow-wrap: break-word;
 }
 
-.project-gallery .project-gallery__tags {
-    font-family: var(--project-gallery-body-font);
+.project-gallery__link {
+	color: inherit;
+	text-decoration: none;
+	background-image: linear-gradient(currentColor, currentColor);
+	background-repeat: no-repeat;
+	background-position: 100% 100%;
+	background-size: 0% 1px;
+	transition: background-size 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.project-gallery__tags {
+	margin: 0;
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
     font-style: normal;
     font-weight: 400;
     font-size: 11px;
     line-height: 16px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-medium-gray);
-    align-self: stretch;
-    flex-grow: 0;
-    opacity: 0.77;
-    margin: 30px 0 0;
-    padding: 0;
+	text-align: left;
+	text-transform: uppercase;
+	color: var(--color-medium-gray, #626262);
 }
 
-.project-gallery .project-gallery__description {
-    max-width: 27em;
-    font-family: var(--project-gallery-body-font);
+.project-gallery__title + .project-gallery__tags {
+	margin-top: 35px;
+}
+
+.project-gallery__text {
+	max-width: 480px;
+	margin: 0;
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
     font-style: normal;
     font-weight: 400;
     font-size: 13px;
     line-height: 22px;
     letter-spacing: 0.02em;
-    flex: none;
-    order: 2;
-    align-self: stretch;
-    flex-grow: 0;
-    text-wrap: pretty;
-    color: inherit;
-    margin: 22px 0 0;
-    padding: 0;
+	text-align: left;
+	color: inherit;
 }
 
-.project-gallery .project-gallery__description a {
-    color: inherit;
+* + .project-gallery__text {
+	margin-top: 35px;
 }
 
-.project-gallery .project-gallery__title-link {
-    color: inherit;
-    text-decoration: none;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.12em;
+.project-gallery__slider {
+	position: relative;
 }
 
-.project-gallery .project-gallery__title-link:hover,
-.project-gallery .project-gallery__title-link:focus-visible {
-    text-decoration: underline;
+.project-gallery .parallax_list {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: var(--project-gallery-gap);
+	margin: 0;
+	padding: 0 0 0 var(--project-gallery-gutter);
+	list-style: none;
+	overflow-x: auto;
+	overflow-y: hidden;
 }
 
-/* ----- Fila de imágenes con scroll horizontal ----- */
-
-.project-gallery .project-gallery__track {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--project-gallery-gap);
-    padding: 0px 0px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: var(--project-gallery-gutter);
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    /* Firefox */
+.project-gallery [data-parallax-init] .parallax_list {
+	overflow: hidden;
+	-webkit-user-select: none;
+	user-select: none;
+	touch-action: pan-y;
+	cursor: grab;
 }
 
-.project-gallery .project-gallery__track .swiper {
-    overflow: visible;
-
-    .swiper-slide {
-        width: auto;
-    }
-
-    .swiper-slide:last-child {
-        margin-right: 0px !important;
-    }
+.project-gallery .is--dragging .parallax_list {
+	cursor: grabbing;
 }
 
-
-.project-gallery .project-gallery__track::-webkit-scrollbar {
-    display: none;
+.project-gallery .parallax_item {
+	flex: none;
+	width: var(--project-gallery-wide);
+	max-width: none;
+	margin: 0;
+	padding: 0;
 }
 
-/* <figure> trae 40px de margen lateral por defecto: fuera */
-.project-gallery .project-gallery__item {
-    flex: 0 0 auto;
-    margin: 0;
-    scroll-snap-align: start;
+.project-gallery .project-gallery__item--portrait {
+	width: var(--project-gallery-tall);
 }
 
-/* Todas miden lo mismo de alto; el ancho sale de la proporción */
-.project-gallery .project-gallery__media {
-    position: relative;
-    height: var(--project-gallery-height);
-    aspect-ratio: 7 / 5;
-    overflow: hidden;
-    border-radius: 6px;
-    background: #d9d3cf;
-    /* color mientras carga la imagen */
+.project-gallery [data-parallax-init] :is(.parallax_item, .parallax_visual) {
+	will-change: transform;
 }
 
-.project-gallery .project-gallery__item.is-portrait .project-gallery__media {
-    aspect-ratio: 13 / 20;
+.project-gallery .parallax_inner {
+	position: relative;
+	width: 100%;
+	height: var(--project-gallery-height);
+	overflow: hidden;
+	border-radius: 6px;
+	background-color: var(--color-light-gray, #BEBEBE);
 }
 
-.project-gallery .project-gallery__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    max-width: none;
-    margin: 0;
-    object-fit: cover;
-    -webkit-user-drag: none;
+.project-gallery .parallax_visual {
+	position: absolute;
+	inset: 0;
 }
 
-/* El caption no ensancha la tarjeta: se ajusta al ancho de la imagen */
-.project-gallery .project-gallery__caption {
-    width: 0;
-    min-width: 100%;
-    margin: 6px 0 0;
-    padding: 0;
-    font-family: var(--project-gallery-body-font);
+.project-gallery .parallax_image {
+	position: absolute;
+	top: 0;
+	left: calc(var(--project-gallery-bleed, 0%) * -1);
+	display: block;
+	width: calc(100% + var(--project-gallery-bleed, 0%) * 2);
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+	object-position: var(--project-gallery-pos, 50% 50%);
+	pointer-events: none;
+	-webkit-user-drag: none;
+}
+
+.project-gallery video::-webkit-media-controls-start-playback-button {
+	display: none !important;
+	-webkit-appearance: none;
+}
+
+.project-gallery__caption {
+	margin: 0;
+	padding-top: 5px;
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
     font-style: normal;
     font-weight: 400;
     font-size: 12px;
     line-height: 18px;
     letter-spacing: 0.02em;
-    color: var(--color-dark-gray);
-    text-align: left;
-    color: inherit;
+	text-align: left;
+	color: inherit;
 }
 
-.project-gallery .project-gallery__caption a {
-    color: inherit;
+.project-gallery :is(.project-gallery__text, .project-gallery__caption) a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
 }
 
-/* ---------- Tablet (768px en adelante) ---------- */
+.project-gallery :is(.project-gallery__head, .project-gallery__caption) a:focus-visible {
+	outline: 1px solid currentColor;
+	outline-offset: 4px;
+}
+
+.project-gallery .project-gallery__caption a:focus-visible {
+	outline-offset: -1px;
+}
+
+.project-gallery .parallax_a11y {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.project-gallery .parallax_cursor {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 110;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	background-color: var(--color-white, #ffffff);
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
+	font-weight: 400;
+	font-size: 14px;
+	line-height: 17px;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color: var(--color-dark-gray, #373737);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	will-change: transform;
+}
+
+.project-gallery .parallax_cursor-arrow {
+	position: absolute;
+	top: 50%;
+	display: flex;
+	padding: 4px;
+	border-radius: 50%;
+	background-color: var(--color-white, #ffffff);
+	opacity: 0;
+}
+
+.project-gallery .parallax_cursor-arrow[data-cursor-arrow="left"] {
+	right: 100%;
+	margin-right: 8px;
+}
+
+.project-gallery .parallax_cursor-arrow[data-cursor-arrow="right"] {
+	left: 100%;
+	margin-left: 8px;
+}
+
+.project-gallery .cursor_icon {
+	width: 16px;
+	height: 16px;
+}
+
+.project-gallery .cursor_icon svg {
+	display: block;
+}
+
+.project-gallery .cursor_icon.cc-left {
+	transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.project-gallery__link:hover {
+		background-position: 0% 100%;
+		background-size: 100% 1px;
+	}
+
+	.project-gallery .is--custom-cursor .parallax_cursor {
+		display: flex;
+	}
+
+	.project-gallery .is--custom-cursor .parallax_list a {
+		cursor: pointer;
+	}
+
+	.project-gallery .is--cursor-on .parallax_list,
+	.project-gallery .is--cursor-on .parallax_list a {
+		cursor: none;
+	}
+}
 
 @media (min-width: 768px) {
-    .project-gallery {
-        --project-gallery-height: 34.85vw;
-        /* 505 / 1449 */
-        --project-gallery-gap: clamp(12px, 1.38vw, 28px);
-        --project-gallery-gutter: 2.7vw;
-        padding: clamp(40px, 7.7vw, 160px) 0 clamp(60px, 9vw, 180px);
-    }
+	.project-gallery {
+		--project-gallery-top: 150px;
+		--project-gallery-bottom: 150px;
+		--project-gallery-gutter: 40px;
+		--project-gallery-text-gutter: max(40px, (100% - 1010px) / 2);
+		--project-gallery-gap: 20px;
+        --project-gallery-wide: min(70vw, 701px);
+	}
 
-    .project-gallery .project-gallery__intro {
-        margin-bottom: 100px;
-        padding-left: 40px;
-        padding-right: 40px;
-    }
+	.project-gallery__title {
+		font-size: 36px;
+		line-height: 47px;
+	}
 
-    .project-gallery .project-gallery__track {
-        padding-left: 40px;
-        padding-right: 0px;
-        scroll-padding-inline: 40px;
-    }
+	.project-gallery__title + .project-gallery__tags {
+		margin-top: 35px;
+	}
 
-    .project-gallery .project-gallery__title {
-        font-size: 36px;
-        line-height: 47px;
-    }
-
-    .project-gallery .project-gallery__tags {
-        font-size: 11px;
-        line-height: 16px;
-    }
-
-    .project-gallery .project-gallery__description {
+	.project-gallery__text {
         font-size: 18px;
         line-height: 30px;
-    }
-
-    .project-gallery .project-gallery__caption {
-        margin-top: 10px;
-        font-size: 12px;
-        line-height: 18px;
-    }
-
-    .project-gallery .project-gallery__media {
-        border-radius: clamp(4px, 0.4vw, 8px);
-    }
+	}
 }
-
-/* ---------- Escritorio (992px en adelante) ---------- */
 
 @media (min-width: 992px) {
-
-    .project-gallery .project-gallery__intro {
-        margin-bottom: 100px;
-        padding-left: 14.9vw;
-        padding-right: var(--project-gallery-gutter);
-    }
-
-    /* En escritorio el scroll se "imanta" a cada imagen */
-    .project-gallery .project-gallery__track {
-        padding-right: 1px;
-        scroll-snap-type: x mandatory;
-
-        .swiper-wrapper {
-            width: calc(100% - 10px);
-        }
+    .project-gallery {
+        --project-gallery-wide: min(50vw, 701px);
     }
 }
 
-/* ---------- Editor ---------- */
-
-.editor-styles-wrapper .project-gallery [data-rich-text-placeholder] {
-    opacity: 0.5;
+@media (min-width: 1200px) {
+	.project-gallery {
+		--project-gallery-top: 150px;
+		--project-gallery-bottom: 150px;
+	}
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__track {
-    scroll-snap-type: none;
-    /* en el editor no se "imanta" para poder seleccionar con comodidad */
+@media (prefers-reduced-motion: reduce) {
+	.project-gallery__link {
+		transition: none;
+	}
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__placeholder {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* (WordPress admin) */
+
+.project-gallery--editor .parallax_list {
+    padding-bottom: 30px;
+	padding-right: var(--project-gallery-gutter);
+	scrollbar-width: thin;
 }
 
-/* Botones sobre la imagen: solo se ven al pasar el ratón o al enfocarlos */
-.editor-styles-wrapper .project-gallery .project-gallery__actions {
-    position: absolute;
-    left: 8px;
-    bottom: 8px;
-    z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    opacity: 1;
-    transition: opacity 0.2s ease;
+.project-gallery--editor .parallax_inner.is-empty {
+	border: 1px solid var(--color-light-gray, #BEBEBE);
+	background: none;
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__add .components-button.is-secondary,
-.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-secondary {
-    color: var(--wp--preset--color--white);
-    background: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+.project-gallery--editor .parallax_inner.is-add {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px dashed var(--color-light-gray, #BEBEBE);
+	background: none;
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-destructive {
-    color: var(--wp--preset--color--white);
-    background: var(--wp-components-color-accent);
+.project-gallery-editor__icon {
+	position: absolute;
+	top: 32%;
+	left: 50%;
+	width: 59px;
+	height: 46px;
+	margin-left: -29.5px;
+	fill: none;
+	stroke: var(--color-light-gray, #BEBEBE);
+	stroke-width: 4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.project-gallery__switch,
-.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-secondary:disabled {
-    color: var(--color-black);
-    border-color: #dbdbdb;
-    background: #dbdbdb;
+.project-gallery-editor__media {
+	position: absolute;
+	right: 10px;
+	bottom: 16px;
+	left: 10px;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button.is-secondary:disabled {
-    opacity: .85;
+.project-gallery-editor__button {
+	margin: 0;
+	padding: 6px 11px;
+	border: 1px solid var(--color-medium-gray, #626262);
+	border-radius: 100px;
+	background-color: var(--color-white, #ffffff);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+	font-weight: 400;
+	font-size: 11px;
+	line-height: 14px;
+	letter-spacing: 0;
+	white-space: nowrap;
+	color: var(--color-dark-gray, #373737);
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__actions .components-button:focus:not(:active) {
-    outline: 0px solid var(--wp-admin-theme-color);
-    outline-offset: 0px;
+.project-gallery-editor__button:hover {
+	background-color: var(--color-dark-gray, #373737);
+	color: var(--color-white, #ffffff);
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__media:hover .project-gallery__actions,
-.editor-styles-wrapper .project-gallery .project-gallery__actions:focus-within {
-    opacity: 1;
+.project-gallery-editor__button:focus-visible {
+	outline: 2px solid var(--color-white, #ffffff);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px var(--color-dark-gray, #373737);
 }
 
-.editor-styles-wrapper .project-gallery .project-gallery__add {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: stretch;
-    min-width: 180px;
+.project-gallery-editor__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.project-gallery-editor__spacer {
+	height: 12px;
+}
+
+.project-gallery-editor__url .block-editor-url-input.is-full-width {
+	width: 100%;
+	min-width: 0;
+}
+
+.project-gallery-editor__cover {
+	display: block;
+	width: 100%;
+	height: 100px;
+	margin-bottom: 8px;
+	border-radius: 2px;
+	object-fit: cover;
+}
+
+.project-gallery-editor__preview {
+	display: block;
+	width: 100%;
+	height: auto;
 }

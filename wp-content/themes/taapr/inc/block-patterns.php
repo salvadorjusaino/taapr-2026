@@ -45,6 +45,8 @@ if ( function_exists( 'register_block_pattern_category' ) ) {
 	 * @return void
 	 */
 	function taapr_register_block_pattern_category() {
+	/*
+		register_block_type( get_theme_file_path( 'blocks/reveal-heading-text' ) );
 
 		register_block_type( get_theme_file_path( 'blocks/case-study-hero' ) );
 		register_block_type( get_theme_file_path( 'blocks/full-image' ) );
@@ -100,6 +102,7 @@ if ( function_exists( 'register_block_pattern_category' ) ) {
 
 		register_block_type( get_theme_file_path( 'blocks/reveal-blur' ) );
 		register_block_type( get_theme_file_path( 'blocks/reveal' ) );
+		*/
 
 		register_block_pattern_category(
 			'taapr',
@@ -125,6 +128,115 @@ if ( function_exists( 'register_block_pattern' ) ) {
 
 		$poster = esc_url( get_theme_file_uri( 'assets/images/taste-poster.jpg' ) );
 		$video = esc_url( get_theme_file_uri( 'assets/images/taste.mp4' ) );
+
+
+		/*
+		* Reveal Heading Hero block pattern
+		*/
+		register_block_pattern(
+			'taapr/reveal-heading-text',
+			array(
+				'title'       => esc_html__( 'Reveal Heading Text', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'hero', 'headline', 'rotating', 'animation' ),
+				'description' => esc_html_x( 'Home hero: a headline that rotates between two or more phrases, word by word, plus a row of links with arrows.', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/reveal-heading-text /-->',
+			)
+		);
+
+		/*
+		* Snap Panels block pattern
+		*/
+		register_block_pattern(
+			'taapr/snap-panels',
+			array(
+				'title'       => esc_html__( 'Snap Panels', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'snap', 'panels', 'scroll', 'fullscreen'),
+				'description' => esc_html_x( 'Full-screen image panels with a title and a button. The page scroll stops on each one (Lenis Snap).', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/snap-panels /-->',
+			)
+		);
+
+		/*
+		* Snap image with text block pattern
+		*/
+		register_block_pattern(
+			'taapr/snap-image-text',
+			array(
+				'title'       => esc_html__( 'Snap Image with Text', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'snap', 'scroll', 'image', 'video', 'links' ),
+				'description' => esc_html_x( 'One full-screen image or video with a headline of several lines, an optional text and links with arrows. The page scroll stops on it, as in Snap panels.', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/snap-image-text /-->',
+			)
+		);
+
+		/*
+		* Tabs block pattern
+		*/
+		register_block_pattern(
+			'taapr/tabs',
+			array(
+				'title'       => esc_html__( 'Tabs', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'tabs', 'text', 'slider' ),
+				'description' => esc_html_x( 'Tabs with an elastic indicator and text that appears line by line. On phones the names slide and the text can be swiped.', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/tabs /-->',
+			)
+		);
+
+		/*
+		* Industries block pattern
+		*/
+		register_block_pattern(
+			'taapr/industries',
+			array(
+				'title'       => esc_html__( 'Industries', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'marquee', 'industries', 'image', 'video' ),
+				'description' => esc_html_x( 'Label, title and a row of industries that moves as a marquee. The image or video of each one follows the cursor; on phones they are cards.', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/industries /-->',
+			)
+		);
+
+		/*
+		* Expertise List block pattern
+		*/
+		register_block_pattern(
+			'taapr/expertise-list',
+			array(
+				'title'       => esc_html__( 'Expertise List', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'expertise', 'list' ),
+				'description' => esc_html_x( 'A title with its list. On scroll the title stays in the middle of the screen and the item next to it darkens. Add one block per list.', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/expertise-list /-->',
+			)
+		);
+
+		/* Selected Work block pattern */
+		register_block_pattern(
+			'taapr/selected-work',
+			array(
+				'title'       => esc_html__( 'Selected Work', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'case study', 'selected work', 'carousel', 'slider', 'video' ),
+				'description' => esc_html_x( 'Label, title, an infinite drag slider of image or video cards in three heights, bottom-aligned, and a link with arrow below.', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/selected-work /-->',
+			)
+		);
+
+		/* Project Feature block pattern */
+		register_block_pattern(
+			'taapr/project-feature',
+			array(
+				'title'       => esc_html__( 'Project Feature', 'taapr' ),
+				'categories'  => array( 'taapr' ),
+				'keywords'    => array( 'taapr', 'project', 'our work', 'image', 'video' ),
+				'description' => esc_html_x( 'A project with a tall image or video on one side, and its name, services and text on the other. A switch swaps the sides.', 'Block pattern description', 'taapr' ),
+				'content'     => '<!-- wp:taapr/project-feature /-->',
+			)
+		);
 
 		/*
 		* Case Study Hero block pattern
@@ -332,25 +444,6 @@ if ( function_exists( 'register_block_pattern' ) ) {
 		*/
 
 		/*
-		* Tabs block pattern
-		*/
-		register_block_pattern(
-			'taapr/tabs',
-			array(
-				'title'       => esc_html__( 'Tabs TAAPR', 'taapr' ),
-				'categories'  => array( 'taapr' ),
-				'keywords'    => array( 'tabs', 'pertañas' ),
-				'description' => esc_html_x( 'Tabs with an elastic indicator and text that appears line by line.', 'Block pattern description', 'taapr' ),
-				'content'     => '<!-- wp:group {"className":"wp-block-group-tabs","layout":{"type":"constrained"}} -->
-								<div class="wp-block-group wp-block-group-tabs"><!-- wp:taapr/tabs {"label":"","tabs":[{"title":"","text":""},{"title":"","text":""}]} /-->
-								<!-- wp:image {"id":45,"className":"size-large"} -->
-								<figure class="wp-block-image size-large"><img src="' . esc_url( get_template_directory_uri() ) . '/blocks/tabs/pattern.jpg" alt="Tabs TAAPR" class=""/></figure>
-								<!-- /wp:image --></div>
-								<!-- /wp:group -->',
-			)
-		);
-
-		/*
 		* Sticky Steps block pattern
 		*/
 		register_block_pattern(
@@ -369,25 +462,6 @@ if ( function_exists( 'register_block_pattern' ) ) {
 			)
 		);
 
-		/*
-		* Industries block pattern
-		*/
-		register_block_pattern(
-			'taapr/industries',
-			array(
-				'title'       => 'Industries (list with image)',
-				'description' => 'Subtitle, title, and rows with a linkable title and an image.',
-				'categories'  => array( 'taapr' ),
-				'content'     => '<!-- wp:group {"metadata":{"categories":["taapr"],"patternName":"taapr/industries","name":"Industries (list with image)"},"className":"","layout":{"type":"constrained"}} -->
-									<div class="wp-block-group wp-block-group-industries"><!-- wp:custom/industries {"subtitle":"Industries","title":"A look at the industries we know best","className":""} -->
-									<!-- wp:custom/industries-row /-->
-									<!-- /wp:custom/industries -->
-									<!-- wp:image {"id":45,"className":"size-large"} -->
-									<figure class="wp-block-image size-large"><img src="' . esc_url( get_template_directory_uri() ) . '/blocks/industries/pattern.jpg" alt="Industries TAAPR" class="wp-image-45"/></figure>
-									<!-- /wp:image --></div>
-									<!-- /wp:group -->',
-			)
-		);
 
 		/*
 		* Reveal Blur block pattern
@@ -435,87 +509,4 @@ if ( function_exists( 'register_block_pattern' ) ) {
 	}
 
 	add_action( 'init', 'taapr_register_block_pattern' );
-}
-
-
-
-/**
- * Contenedor.
- */
-function theme_render_industries( $attributes, $content, $block) {
-	$subtitle = isset( $attributes['subtitle'] ) ? $attributes['subtitle'] : '';
-	$title    = isset( $attributes['title'] ) ? $attributes['title'] : '';
-
-	ob_start();
-
-	?>
-	<div class="industries">
-		<div class="industries__head">
-			<?php if ( '' !== $subtitle ) : ?>
-				<p class="industries__eyebrow"><?php echo wp_kses_post( $subtitle ); ?></p>
-			<?php endif; ?>
-			<?php if ( '' !== $title ) : ?>
-				<h2 class="industries__lead"><?php echo wp_kses_post( $title ); ?></h2>
-			<?php endif; ?>
-		</div>
-		<div class="industries__rows" data-follower-wrap="">
-			<div data-marquee-play="false" data-marquee-duplicate="2" data-marquee-scroll-direction-target="left" data-marquee-direction="left" data-marquee-status="normal" data-marquee-speed="30" data-marquee-scroll-speed="30" data-marquee-pause-on-hover="true" class="marquee-advanced">
-				<div data-marquee-scroll-target="" class="marquee-advanced__scroll">
-					<div data-marquee-collection-target="" class="marquee-advanced__collection" data-follower-collection="">
-						<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput ?>
-					</div>
-				</div>
-			</div>
-			
-			<div data-follower-cursor="" class="preview-follower">
-				<div data-follower-cursor-inner="" class="preview-follower__inner"></div>
-			</div>
-		</div>
-	</div>
-	<?php
-	return ob_get_clean();
-}
-
-/**
- * Fila: tÃƒÂ­tulo (enlace opcional) + imagen.
- */
-function theme_render_industries_row( $attributes ) {
-	$label = isset( $attributes['label'] ) ? $attributes['label'] : '';
-	if ( '' === trim( wp_strip_all_tags( $label ) ) ) {
-		return '';
-	}
-
-	$url      = ! empty( $attributes['url'] ) ? esc_url( $attributes['url'] ) : '';
-	$new_tab  = ! empty( $attributes['opensInNewTab'] );
-	$image_id = ! empty( $attributes['imageId'] ) ? (int) $attributes['imageId'] : 0;
-	$alt      = isset( $attributes['imageAlt'] ) ? $attributes['imageAlt'] : '';
-
-	// TÃƒÂ­tulo.
-	if ( $url ) {
-		$rel   = $new_tab ? ' target="_blank" rel="noopener noreferrer"' : '';
-		$title = '<a class="industries__link" href="' . $url . '"' . $rel . '>' . wp_kses_post( $label ) . '</a>';
-	} else {
-		$title = '<span class="industries__link">' . wp_kses_post( $label ) . '</span>';
-	}
-
-	// Imagen.
-	$image = '';
-	if ( $image_id ) {
-		$image = wp_get_attachment_image(
-			$image_id,
-			'large',
-			false,
-			array(
-				'class'   => 'industries__img preview-item__visual-img',
-				'alt'     => $alt,
-				'loading' => 'lazy',
-			)
-		);
-	} elseif ( ! empty( $attributes['imageUrl'] ) ) {
-		$image = '<img class="industries__img" src="' . esc_url( $attributes['imageUrl'] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy">';
-	}
-
-	$figure = $image ? '<figure class="industries__media preview-item__visual" data-follower-visual="">' . $image . '</figure>' : '';
-
-	return '<div ' . get_block_wrapper_attributes( array( 'class' => 'industries__row', 'data-follower-item' => '' ) ) . '><div class="industries__content">' . $title . '</div>' . $figure . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 }

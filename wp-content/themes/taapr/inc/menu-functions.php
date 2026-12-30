@@ -63,7 +63,9 @@ class Walker_Footer_Menu extends Walker_Nav_Menu {
 
 		$output .= $item->current ? ' <li class="footer-nav__li footer-nav__li--current">' : '<li class="footer-nav__li">';
 
-        $output .= '<a' . $attributes . ' data-underline-link>' . esc_html( $item->title ) . '</a>';
+        $hover = get_post_meta( $item->ID, '_label_hover', true );
+
+        $output .= '<a' . $attributes . '><div class="footer-nav__link-wrap"><span data-copy-clipboard-text class="footer-nav__link">' . esc_html( $item->title ) . '</span><span data-copy-clipboard-text class="footer-nav__link">' . esc_html( $hover ) . '</span></div></a>';
     }
 }
 

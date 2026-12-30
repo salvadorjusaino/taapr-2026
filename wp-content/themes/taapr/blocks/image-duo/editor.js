@@ -1,165 +1,201 @@
-/**
- * Bloque "Image Duo" (JS plano, sin build: usa los globales wp.*).
- *
- * Bloque DINÁMICO: el HTML del front-end lo genera render.php (ver block.json -> "render").
- * Aquí solo vive la interfaz del editor; save() devuelve null y los datos (imágenes, alt y
- * captions) se guardan en el atributo "items", que siempre tiene dos elementos:
- *   1 = columna izquierda  ·  2 = columna derecha
- *
- * Estructura que pinta render.php (y que imita el editor):
- *   div.image-duo
- *     figure.image-duo__item.image-duo__item--1 | --2
- *       div.image-duo__media > img.image-duo__image
- *       figcaption.image-duo__caption
- */
 ( function ( wp ) {
-	const { registerBlockType } = wp.blocks;
-	const { useBlockProps, RichText, InspectorControls, MediaUpload, MediaUploadCheck } = wp.blockEditor;
-	const { Button, PanelBody, TextControl } = wp.components;
-	const { createElement: el } = wp.element;
-	const { __ } = wp.i18n;
+	'use strict';
 
-	const ITEM_COUNT = 2;
-	const EMPTY_ITEM = { imageId: 0, imageUrl: '', imageAlt: '', caption: '' };
-	const CAPTION_FORMATS = [ 'core/bold', 'core/italic', 'core/link' ];
+	var el = wp.element.createElement;
+	var Fragment = wp.element.Fragment;
+	var __ = wp.i18n.__;
+	var be = wp.blockEditor;
+	var c = wp.components;
 
-	registerBlockType( 'taapr/image-duo', {
-		edit: function Edit( props ) {
-			const { attributes, setAttributes } = props;
-			const blockProps = useBlockProps( { className: 'image-duo' } );
+	var ITEM_COUNT = 2;
+	var CENTER = { x: 0.5, y: 0.5 };
+	var NO_MEDIA = { imageId: 0, imageUrl: '', imageAlt: '', videoId: 0, videoUrl: '', focalPoint: CENTER };
 
-			// Siempre dos elementos, aunque el atributo guardado tenga menos
-			const saved = attributes.items || [];
-			const items = [];
-			for ( let i = 0; i < ITEM_COUNT; i++ ) {
-				items.push( Object.assign( {}, EMPTY_ITEM, saved[ i ] ) );
-			}
+	function spacer() {
+		return el( 'div', { className: 'image-duo-editor__spacer' } );
+	}
 
-			// Cambia solo un elemento y conserva el otro tal cual
-			function updateItem( index, changes ) {
-				setAttributes( {
-					items: items.map( function ( item, i ) {
-						return i === index ? Object.assign( {}, item, changes ) : item;
-					} ),
-				} );
-			}
+	// Line drawing of a picture, while there is no image or video.
+	function placeholderIcon() {
+		return el( c.SVG, { className: 'image-duo-editor__icon', viewBox: '0 0 118 92', 'aria-hidden': true, focusable: false },
+			el( c.Path, { d: 'M10 2h98a8 8 0 0 1 8 8v72a8 8 0 0 1-8 8H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8Z' } ),
+			el( c.Path, { d: 'M44 31a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z' } ),
+			el( c.Path, { d: 'M11 81 44 48l23 23 15-15 27 25' } )
+		);
+	}
 
-			function selectImage( index ) {
-				return function ( media ) {
-					updateItem( index, {
-						imageId: media.id,
-						imageUrl: media.url,
-						imageAlt: media.alt || '',
-					} );
-				};
-			}
+	function isVideo( media ) {
+		return media.type === 'video' || String( media.mime || media.mime_type || '' ).indexOf( 'video/' ) === 0;
+	}
 
-			// Envuelve un botón con el selector de la biblioteca de medios
-			function mediaUpload( item, index, renderButton ) {
-				return el(
-					MediaUploadCheck,
-					null,
-					el( MediaUpload, {
-						onSelect: selectImage( index ),
-						allowedTypes: [ 'image' ],
-						value: item.imageId || undefined,
-						render: function ( obj ) {
-							return renderButton( obj.open );
-						},
-					} )
-				);
-			}
+	// The video in the editor stays still and plays while the mouse is over it.
+	function playVideo( event ) {
+		var video = event.currentTarget.querySelector( 'video' );
+		var played = video && video.paused && video.play();
+		if ( played && played.catch ) { played.catch( function () {} ); }
+	}
+	function pauseVideo( event ) {
+		var video = event.currentTarget.querySelector( 'video' );
+		if ( video ) { video.pause(); }
+	}
 
-			function renderMedia( item, index ) {
-				// Sin imagen: marcador con el botón para elegirla
-				if ( ! item.imageUrl ) {
-					return el(
-						'div',
-						{ className: 'image-duo__media' },
-						el(
-							'div',
-							{ className: 'image-duo__placeholder' },
-							mediaUpload( item, index, function ( open ) {
-								return el( Button, { variant: 'primary', onClick: open }, __( 'Choose image', 'taapr' ) );
-							} )
-						)
-					);
-				}
+	function pillButton( label, onClick ) {
+		return el( 'button', { type: 'button', className: 'image-duo-editor__button', onClick: onClick }, label );
+	}
 
-				// Con imagen: botones para cambiarla o quitarla (aparecen al pasar el ratón)
-				return el(
-					'div',
-					{ className: 'image-duo__media' },
-					el( 'img', { className: 'image-duo__image', src: item.imageUrl, alt: item.imageAlt } ),
-					el(
-						'div',
-						{ className: 'image-duo__actions' },
-						mediaUpload( item, index, function ( open ) {
-							return el( Button, { variant: 'secondary', size: 'small', onClick: open }, __( 'Replace image', 'taapr' ) );
-						} ),
-						el(
-							Button,
-							{
-								variant: 'secondary',
-								size: 'small',
-								isDestructive: true,
-								onClick: function () {
-									updateItem( index, { imageId: 0, imageUrl: '', imageAlt: '' } );
-								},
-							},
-							__( 'Remove', 'taapr' )
-						)
-					)
-				);
-			}
+	function picker( types, value, onSelect, label ) {
+		return el( be.MediaUploadCheck, null, el( be.MediaUpload, {
+			onSelect: onSelect,
+			allowedTypes: types,
+			value: value || undefined,
+			render: function ( obj ) { return pillButton( label, obj.open ); },
+		} ) );
+	}
 
+	function Edit( props ) {
+		var a = props.attributes;
+		var blockProps = be.useBlockProps( { className: 'image-duo' } );
+
+		// Inserter preview: show the design image instead of the live block.
+		if ( a.preview ) {
+			var url = window.imageDuoBlock && window.imageDuoBlock.previewUrl;
+			return url ? el( 'img', { src: url, alt: '', className: 'image-duo-editor__preview' } ) : null;
+		}
+
+		// Always two items. Blocks saved before the video option have no video fields.
+		var saved = a.items || [];
+		var items = [];
+		for ( var i = 0; i < ITEM_COUNT; i++ ) {
+			items.push( Object.assign( { caption: '' }, NO_MEDIA, saved[ i ] ) );
+		}
+
+		function update( index, changes ) {
+			props.setAttributes( {
+				items: items.map( function ( item, n ) {
+					return n === index ? Object.assign( {}, item, changes ) : item;
+				} ),
+			} );
+		}
+
+		// An image replaces everything. A video keeps the image, which becomes its cover.
+		function selectMedia( index, media ) {
+			if ( ! media || ! media.url ) { return; }
+			update( index, isVideo( media )
+				? { videoId: media.id || 0, videoUrl: media.url, focalPoint: CENTER }
+				: Object.assign( {}, NO_MEDIA, { imageId: media.id || 0, imageUrl: media.url, imageAlt: media.alt || '' } ) );
+		}
+
+		function mediaButtons( item, index ) {
+			var hasMedia = !! ( item.videoUrl || item.imageUrl );
+			return el( Fragment, null,
+				picker( [ 'image', 'video' ], item.videoId || item.imageId, function ( media ) { selectMedia( index, media ); }, hasMedia
+					? __( 'Replace image or video', 'taapr' )
+					: __( 'Select image or video', 'taapr' ) ),
+				hasMedia ? pillButton( __( 'Remove', 'taapr' ), function () { update( index, NO_MEDIA ); } ) : null
+			);
+		}
+
+		// Image shown while the video loads, or if it can't play.
+		function coverSettings( item, index ) {
 			return el(
-				'div',
-				blockProps,
-				el(
-					InspectorControls,
-					null,
-					items.map( function ( item, index ) {
-						return el(
-							PanelBody,
-							{
-								key: index,
-								title: __( 'Image', 'taapr' ) + ' ' + ( index + 1 ),
-								initialOpen: index === 0,
-							},
-							el( TextControl, {
-								label: __( 'Alt text', 'taapr' ),
-								help: __( 'Describes the image for screen readers.', 'taapr' ),
-								value: item.imageAlt,
-								onChange: function ( value ) {
-									updateItem( index, { imageAlt: value } );
-								},
-							} )
-						);
+				c.BaseControl,
+				{
+					label: __( 'Cover image', 'taapr' ),
+					help: __( 'Shown while the video loads, or if the device does not play it.', 'taapr' ),
+					__nextHasNoMarginBottom: true,
+				},
+				item.imageUrl ? el( 'img', { src: item.imageUrl, alt: '', className: 'image-duo-editor__cover' } ) : null,
+				el( 'div', { className: 'image-duo-editor__row' },
+					picker( [ 'image' ], item.imageId, function ( media ) {
+						if ( media && media.url ) {
+							update( index, { imageId: media.id || 0, imageUrl: media.url, imageAlt: media.alt || '' } );
+						}
+					}, item.imageUrl ? __( 'Replace cover', 'taapr' ) : __( 'Add cover', 'taapr' ) ),
+					item.imageUrl ? pillButton( __( 'Remove cover', 'taapr' ), function () {
+						update( index, { imageId: 0, imageUrl: '', imageAlt: '' } );
+					} ) : null
+				)
+			);
+		}
+
+		function mediaPanel( item, index ) {
+			var hasMedia = !! ( item.videoUrl || item.imageUrl );
+			return el(
+				c.PanelBody,
+				{ key: index, title: __( 'Image or video', 'taapr' ) + ' ' + ( index + 1 ), initialOpen: true },
+				el( 'div', { className: 'image-duo-editor__row' }, mediaButtons( item, index ) ),
+				hasMedia ? el( Fragment, null,
+					spacer(),
+					el( c.FocalPointPicker, {
+						label: __( 'Focal point', 'taapr' ),
+						help: __( 'The part that stays visible when the image is cropped.', 'taapr' ),
+						url: item.videoUrl || item.imageUrl,
+						value: item.focalPoint || CENTER,
+						onChange: function ( v ) { update( index, { focalPoint: v } ); },
+						__nextHasNoMarginBottom: true,
+					} ),
+					spacer(),
+					item.videoUrl ? coverSettings( item, index ) : el( c.TextControl, {
+						label: __( 'Alt text', 'taapr' ),
+						help: __( 'Describes the image for screen readers.', 'taapr' ),
+						value: item.imageAlt || '',
+						onChange: function ( v ) { update( index, { imageAlt: v } ); },
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
 					} )
+				) : null
+			);
+		}
+
+		function figure( item, index ) {
+			var focal = item.focalPoint || CENTER;
+			var hasMedia = !! ( item.videoUrl || item.imageUrl );
+			return el( 'figure', { key: index, className: 'image-duo__item image-duo__item--' + ( index + 1 ) },
+				el( 'div', {
+					className: 'image-duo__media' + ( hasMedia ? '' : ' is-empty' ),
+					style: { '--image-duo-pos': ( focal.x * 100 ) + '% ' + ( focal.y * 100 ) + '%' },
+					onMouseMove: playVideo,
+					onMouseLeave: pauseVideo,
+				},
+					item.imageUrl ? el( 'img', { className: 'image-duo__image', src: item.imageUrl, alt: '' } ) : null,
+					item.videoUrl ? el( 'video', {
+						key: item.videoUrl,
+						className: 'image-duo__video',
+						src: item.videoUrl + '#t=0.001',
+						muted: true,
+						loop: true,
+						playsInline: true,
+						preload: 'metadata',
+					} ) : null,
+					el( 'div', { className: 'image-duo-editor__media' },
+						hasMedia ? null : placeholderIcon(),
+						mediaButtons( item, index )
+					)
 				),
-				items.map( function ( item, index ) {
-					return el(
-						'figure',
-						{ key: index, className: 'image-duo__item image-duo__item--' + ( index + 1 ) },
-						renderMedia( item, index ),
-						el( RichText, {
-							tagName: 'figcaption',
-							className: 'image-duo__caption',
-							value: item.caption,
-							onChange: function ( value ) {
-								updateItem( index, { caption: value } );
-							},
-							placeholder: __( 'Caption or mention - Author’s credit', 'taapr' ),
-							allowedFormats: CAPTION_FORMATS,
-						} )
-					);
+				el( be.RichText, {
+					tagName: 'figcaption',
+					className: 'image-duo__caption',
+					value: item.caption || '',
+					allowedFormats: [ 'core/bold', 'core/italic', 'core/link' ],
+					placeholder: __( 'Caption or mention - Author’s credit', 'taapr' ),
+					onChange: function ( v ) { update( index, { caption: v } ); },
 				} )
 			);
-		},
+		}
 
-		// Bloque dinámico: no se guarda HTML, lo genera render.php
-		save: function Save() {
+		return el(
+			Fragment,
+			null,
+			el( be.InspectorControls, null, items.map( mediaPanel ) ),
+			el( 'div', blockProps, items.map( figure ) )
+		);
+	}
+
+	wp.blocks.registerBlockType( 'taapr/image-duo', {
+		edit: Edit,
+
+		// Dynamic block: markup comes from render.php.
+		save: function () {
 			return null;
 		},
 	} );

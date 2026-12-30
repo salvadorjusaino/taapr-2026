@@ -1,113 +1,101 @@
 <?php
 /**
- * Render del bloque "Image Spread" (se carga desde block.json -> "render").
+ * Front-end render for the "taapr/image-spread" block.
  *
- * Variables que WordPress pone disponibles aquí:
- *   $attributes (array)    atributos: items (hasta dos: imageId, imageUrl, imageAlt, caption)
- *   $content    (string)   contenido interno (este bloque no tiene InnerBlocks)
- *   $block      (WP_Block) instancia del bloque
+ * Two tall portrait images or videos side by side (1 = left, 2 = right),
+ * each with its own caption.
+ * initBackgroundVideos() (theme main.js) plays the videos while they are on screen.
+ *
+ * @var array    $attributes Block attributes.
+ * @var string   $content    Inner content (unused, dynamic block).
+ * @var WP_Block $block      Block instance.
  */
 
-$items      = ( isset( $attributes['items'] ) && is_array( $attributes['items'] ) ) ? $attributes['items'] : array();
+defined( 'ABSPATH' ) || exit;
 
-// El caption admite solo el formato básico que permite el editor (negrita, cursiva, links, salto de línea).
-$allowed_caption_tags = array(
+$allowed = array(
+	'br'     => array(),
+	'strong' => array(),
+	'b'      => array(),
+	'em'     => array(),
+	'i'      => array(),
 	'a'      => array(
 		'href'   => true,
 		'target' => true,
 		'rel'    => true,
 	),
-	'strong' => array(),
-	'b'      => array(),
-	'em'     => array(),
-	'i'      => array(),
-	'br'     => array(),
 );
 
-// Atributo "sizes": una columna en móvil (~92 % del ancho) y dos columnas de ~46 % desde tablet.
-$image_sizes = '(max-width: 767px) 92vw, 46vw';
+$figures = array();
 
-$figures = '';
-
-foreach ( array_slice( $items, 0, 2 ) as $index => $item ) {
+foreach ( array_slice( (array) ( $attributes['items'] ?? array() ), 0, 2 ) as $index => $item ) {
 	if ( ! is_array( $item ) ) {
 		continue;
 	}
 
-	$slot      = $index + 1; // la posición se conserva aunque haya huecos
-	$image_id  = isset( $item['imageId'] ) ? absint( $item['imageId'] ) : 0;
-	$image_url = isset( $item['imageUrl'] ) ? $item['imageUrl'] : '';
-	$image_alt = isset( $item['imageAlt'] ) ? $item['imageAlt'] : '';
-	$caption   = isset( $item['caption'] ) ? wp_kses( $item['caption'], $allowed_caption_tags ) : '';
-	$image_width  = $image_id ? wp_get_attachment_metadata( $image_id )['width'] : 0;
-	$image_height = $image_id ? wp_get_attachment_metadata( $image_id )['height'] : 0;
-
-	// Imagen: con el ID se usa la imagen de la biblioteca (trae srcset y sizes); si no, la URL guardada.
-	$image_html = '';
-	if ( $image_id ) {
-		$image_html = wp_get_attachment_image(
-			$image_id,
-			'full',
-			false,
-			array(
-				'class'   => 'image-spread__image',
-				'alt'     => $image_alt,
-				'sizes'   => $image_sizes,
-				'loading' => 'lazy',
-			)
-		);
-
-		$image_html = sprintf(
-			'<img class="image-spread__image" width="%s" height="%s" src="%s" alt="%s" loading="lazy" />',
-			esc_attr( $image_width ),
-			esc_attr( $image_height ),
-			esc_url( $image_url ),
-			esc_attr( $image_alt )
-		);
+	$caption = trim( wp_kses( (string) ( $item['caption'] ?? '' ), $allowed ) );
+	if ( '' === trim( wp_strip_all_tags( $caption ) ) ) {
+		$caption = '';
 	}
-	if ( ! $image_html && $image_url ) {
-		$image_html = sprintf(
-			'<img class="image-spread__image" src="%s" alt="%s" loading="lazy" />',
+
+	$video_id = (int) ( $item['videoId'] ?? 0 );
+	$video    = $video_id ? (string) wp_get_attachment_url( $video_id ) : '';
+	if ( '' === $video ) {
+		$video = (string) ( $item['videoUrl'] ?? '' );
+	}
+
+	// With a video, the image is its cover: seen while the video loads, or if it can't play.
+	$image_id  = (int) ( $item['imageId'] ?? 0 );
+	$image_url = (string) ( $item['imageUrl'] ?? '' );
+	$alt       = '' === $video ? (string) ( $item['imageAlt'] ?? '' ) : '';
+	$image     = $image_id ? taapr_get_attachment_image_full_clean( $image_id, 'image-spread__image', $alt ) : '';
+	if ( ! $image && '' !== $image_url ) {
+		$image = sprintf(
+			'<img class="image-spread__image" src="%1$s" alt="%2$s" loading="lazy" decoding="async" />',
 			esc_url( $image_url ),
-			esc_attr( $image_alt )
+			esc_attr( $alt )
 		);
 	}
 
-	$has_caption = ( '' !== trim( wp_strip_all_tags( $caption ) ) );
-
-	// Un elemento sin imagen ni caption no se pinta.
-	if ( ! $image_html && ! $has_caption ) {
+	// An item with no media and no caption is not printed.
+	if ( ! $image && '' === $video && '' === $caption ) {
 		continue;
 	}
 
-	ob_start();
-	?>
-	<figure class="image-spread__item image-spread__item--<?php echo (int) $slot; ?>">
-		<?php if ( $image_html ) : ?>
-			<div class="image-spread__media">
-				<?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			</div>
-		<?php endif; ?>
-
-		<?php if ( $has_caption ) : ?>
-			<figcaption class="image-spread__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></figcaption>
-		<?php endif; ?>
-	</figure>
-	<?php
-	$figures .= ob_get_clean();
+	$figures[] = array(
+		'slot'     => $index + 1,
+		'image'    => $image,
+		'video'    => $video,
+		'caption'  => $caption,
+		'position' => sprintf(
+			'--image-spread-pos:%1$s%% %2$s%%;',
+			round( min( 1, max( 0, (float) ( $item['focalPoint']['x'] ?? 0.5 ) ) ) * 100, 2 ),
+			round( min( 1, max( 0, (float) ( $item['focalPoint']['y'] ?? 0.5 ) ) ) * 100, 2 )
+		),
+	);
 }
 
-// Sin nada que mostrar no se pinta el bloque.
-if ( '' === $figures ) {
+if ( ! $figures ) {
 	return;
 }
-
-// Añade las clases y estilos del bloque: wp-block-media-image-spread, alignfull, colores, id (anchor)...
-$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'image-spread' ) );
 ?>
-
 <div class="wp-block-image-spread">
-	<div class="image-spread" <?php // echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-		<?php echo $figures; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	<div class="image-spread">
+		<?php foreach ( $figures as $figure ) : ?>
+			<figure class="image-spread__item image-spread__item--<?php echo (int) $figure['slot']; ?>">
+				<?php if ( $figure['image'] || '' !== $figure['video'] ) : ?>
+					<div class="image-spread__media" style="<?php echo esc_attr( $figure['position'] ); ?>">
+						<?php echo $figure['image']; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						<?php if ( '' !== $figure['video'] ) : ?>
+							<?php // Background video. #t shows its first frame on iPhone when there is no cover. ?>
+							<video class="image-spread__video" data-background-video src="<?php echo esc_url( $figure['video'] . '#t=0.001' ); ?>" muted loop playsinline disablepictureinpicture disableremoteplayback preload="<?php echo $figure['image'] ? 'none' : 'metadata'; ?>" tabindex="-1" aria-hidden="true"></video>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
+				<?php if ( '' !== $figure['caption'] ) : ?>
+					<figcaption class="image-spread__caption"><?php echo $figure['caption']; // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption>
+				<?php endif; ?>
+			</figure>
+		<?php endforeach; ?>
 	</div>
 </div>

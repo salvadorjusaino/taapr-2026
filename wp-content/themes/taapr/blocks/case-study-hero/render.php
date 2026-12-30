@@ -1,125 +1,118 @@
 <?php
 /**
- * Render del bloque "Case Study Hero" (se carga desde block.json -> "render").
+ * Front-end render for the "taapr/case-study-hero" block.
  *
- * Variables que WordPress pone disponibles aquí:
- *   $attributes (array)    atributos: imageId, imageUrl, imageAlt, caption, title, titleLevel, titleUrl, titleNewTab, tag, excerpt
- *   $content    (string)   contenido interno (este bloque no tiene InnerBlocks)
- *   $block      (WP_Block) instancia del bloque
+ * A full-width image or video with its credit, a title (optionally a link), a tag and an excerpt.
+ * initBackgroundVideos() (theme main.js) plays the video while it is on screen.
+ *
+ * @var array    $attributes Block attributes.
+ * @var string   $content    Inner content (unused, dynamic block).
+ * @var WP_Block $block      Block instance.
  */
 
-$title_level = isset( $attributes['titleLevel'] ) ? absint( $attributes['titleLevel'] ) : 1;
-if ( $title_level < 1 || $title_level > 6 ) {
-	$title_level = 1;
-}
+defined( 'ABSPATH' ) || exit;
 
-// Formato básico que permite el editor en cada campo.
-$allowed_caption_tags = array(
+$allowed_title = array(
+	'br' => array(),
+	'em' => array(),
+	'i'  => array(),
+);
+$allowed_text  = array(
+	'br'     => array(),
+	'strong' => array(),
+	'b'      => array(),
+	'em'     => array(),
+	'i'      => array(),
 	'a'      => array(
 		'href'   => true,
 		'target' => true,
 		'rel'    => true,
 	),
-	'strong' => array(),
-	'b'      => array(),
-	'em'     => array(),
-	'i'      => array(),
-	'br'     => array(),
-);
-$allowed_title_tags   = array(
-	'em' => array(),
-	'i'  => array(),
 );
 
-$caption = isset( $attributes['caption'] ) ? wp_kses( $attributes['caption'], $allowed_caption_tags ) : '';
-$title   = isset( $attributes['title'] ) ? wp_kses( $attributes['title'], $allowed_title_tags ) : '';
-$title_url = isset( $attributes['titleUrl'] ) ? esc_url( $attributes['titleUrl'] ) : '';
-$title_new = ! empty( $attributes['titleNewTab'] );
-$tag     = isset( $attributes['tag'] ) ? trim( wp_strip_all_tags( $attributes['tag'] ) ) : '';
-$excerpt = isset( $attributes['excerpt'] ) ? wp_kses( $attributes['excerpt'], $allowed_caption_tags ) : '';
+$caption = trim( wp_kses( (string) ( $attributes['caption'] ?? '' ), $allowed_text ) );
+$caption = '' === trim( wp_strip_all_tags( $caption ) ) ? '' : $caption;
+$title   = trim( wp_kses( (string) ( $attributes['title'] ?? '' ), $allowed_title ) );
+$title   = '' === trim( wp_strip_all_tags( $title ) ) ? '' : $title;
+$excerpt = trim( wp_kses( (string) ( $attributes['excerpt'] ?? '' ), $allowed_text ) );
+$excerpt = '' === trim( wp_strip_all_tags( $excerpt ) ) ? '' : $excerpt;
+$tag     = trim( wp_kses( (string) ( $attributes['tag'] ?? '' ), array() ) );
 
-$image_id  = isset( $attributes['imageId'] ) ? absint( $attributes['imageId'] ) : 0;
-$image_url = isset( $attributes['imageUrl'] ) ? $attributes['imageUrl'] : '';
-$image_alt = isset( $attributes['imageAlt'] ) ? $attributes['imageAlt'] : '';
-$image_width  = $image_id ? wp_get_attachment_metadata( $image_id )['width'] : 0;
-$image_height = $image_id ? wp_get_attachment_metadata( $image_id )['height'] : 0;
+$title_url   = (string) ( $attributes['titleUrl'] ?? '' );
+$title_level = (int) ( $attributes['titleLevel'] ?? 1 );
+$title_tag   = 'h' . ( $title_level >= 1 && $title_level <= 6 ? $title_level : 1 );
 
-// Imagen: con el ID se usa la de la biblioteca (trae srcset y sizes); si no, la URL guardada.
-// Es la primera imagen de la página (suele ser LCP): se carga sin lazy y con prioridad alta.
-$image_html = '';
-if ( $image_id ) {
-	$image_html = wp_get_attachment_image(
-		$image_id,
-		'full',
-		false,
-		array(
-			'class'         => 'case-study-hero__image',
-			'alt'           => $image_alt,
-			'sizes'         => '100vw',
-			'loading'       => 'eager',
-			'fetchpriority' => 'high',
-		)
-	);
-
-	$image_html = sprintf(
-		'<img class="case-study-hero__image" width="%s" height="%s" src="%s" alt="%s" loading="lazy" />',
-		esc_attr( $image_width ),
-		esc_attr( $image_height ),
-		esc_url( $image_url ),
-		esc_attr( $image_alt )
-	);
+$video_id = (int) ( $attributes['videoId'] ?? 0 );
+$video    = $video_id ? (string) wp_get_attachment_url( $video_id ) : '';
+if ( '' === $video ) {
+	$video = (string) ( $attributes['videoUrl'] ?? '' );
 }
-if ( ! $image_html && $image_url ) {
-	$image_html = sprintf(
-		'<img class="case-study-hero__image" src="%s" alt="%s" loading="eager" fetchpriority="high" />',
+
+// With a video, the image is its cover: seen while the video loads, or if it can't play.
+$image_id  = (int) ( $attributes['imageId'] ?? 0 );
+$image_url = (string) ( $attributes['imageUrl'] ?? '' );
+$alt       = '' === $video ? (string) ( $attributes['imageAlt'] ?? '' ) : '';
+$image     = $image_id ? (string) taapr_get_attachment_image_full_clean( $image_id, 'case-study-hero__image', $alt ) : '';
+if ( '' === $image && '' !== $image_url ) {
+	$image = sprintf(
+		'<img class="case-study-hero__image" src="%1$s" alt="%2$s" />',
 		esc_url( $image_url ),
-		esc_attr( $image_alt )
+		esc_attr( $alt )
 	);
 }
 
-$has_caption = ( '' !== trim( wp_strip_all_tags( $caption ) ) );
-$has_title   = ( '' !== trim( wp_strip_all_tags( $title ) ) );
-$has_tag     = ( '' !== $tag );
-$has_excerpt = ( '' !== trim( wp_strip_all_tags( $excerpt ) ) );
+// First image of the page: it loads right away, never lazy.
+if ( '' !== $image ) {
+	$tags = new WP_HTML_Tag_Processor( $image );
+	if ( $tags->next_tag( 'IMG' ) ) {
+		$tags->set_attribute( 'loading', 'eager' );
+		$tags->set_attribute( 'fetchpriority', 'high' );
+		$image = $tags->get_updated_html();
+	}
+}
 
-// Sin nada que mostrar no se pinta el bloque.
-if ( ! $image_html && ! $has_caption && ! $has_title && ! $has_tag && ! $has_excerpt ) {
+$has_media = '' !== $image || '' !== $video;
+
+if ( ! $has_media && '' === $caption . $title . $tag . $excerpt ) {
 	return;
 }
 
-// Añade las clases y estilos del bloque: wp-block-media-case-study-hero, alignfull, colores, id (anchor)...
-$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'case-study-hero' ) );
+$position = sprintf(
+	'--case-study-hero-pos:%1$s%% %2$s%%;',
+	round( min( 1, max( 0, (float) ( $attributes['focalPoint']['x'] ?? 0.5 ) ) ) * 100, 2 ),
+	round( min( 1, max( 0, (float) ( $attributes['focalPoint']['y'] ?? 0.5 ) ) ) * 100, 2 )
+);
 ?>
 <div class="wp-block-case-study-hero">
-	<div class="case-study-hero" <?php // echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-		<?php if ( $image_html ) : ?>
-			<figure class="case-study-hero__media">
-				<?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	<div class="case-study-hero">
+		<?php if ( $has_media ) : ?>
+			<figure class="case-study-hero__media" style="<?php echo esc_attr( $position ); ?>">
+				<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php if ( '' !== $video ) : ?>
+					<?php // Background video. #t shows its first frame on iPhone when there is no cover. ?>
+					<video class="case-study-hero__video" data-background-video src="<?php echo esc_url( $video . '#t=0.001' ); ?>" muted loop playsinline disablepictureinpicture disableremoteplayback preload="<?php echo '' !== $image ? 'none' : 'metadata'; ?>" tabindex="-1" aria-hidden="true"></video>
+				<?php endif; ?>
 			</figure>
 		<?php endif; ?>
-
-		<?php if ( $has_caption ) : ?>
-			<p class="case-study-hero__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+		<?php if ( '' !== $caption ) : ?>
+			<p class="case-study-hero__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		<?php endif; ?>
-
-		<?php if ( $has_title ) : ?>
-			<h<?php echo (int) $title_level; ?> class="case-study-hero__title">
-				<?php if ( $title_url ) : ?>
-					<a class="case-study-hero__title-link" href="<?php echo $title_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"<?php echo $title_new ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+		<?php if ( '' !== $title ) : ?>
+			<<?php echo $title_tag; // phpcs:ignore WordPress.Security.EscapeOutput ?> class="case-study-hero__title">
+				<?php if ( '' !== $title_url ) : ?>
+					<a class="case-study-hero__title-link" href="<?php echo esc_url( $title_url ); ?>"<?php echo empty( $attributes['titleNewTab'] ) ? '' : ' target="_blank" rel="noopener noreferrer"'; ?>><?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 				<?php else : ?>
-					<?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo $title; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<?php endif; ?>
-			</h<?php echo (int) $title_level; ?>>
+			</<?php echo $title_tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 		<?php endif; ?>
-
-		<?php if ( $has_tag || $has_excerpt ) : ?>
+		<?php if ( '' !== $tag || '' !== $excerpt ) : ?>
 			<div class="case-study-hero__meta">
-				<?php if ( $has_tag ) : ?>
-					<p class="case-study-hero__tag"><?php echo esc_html( $tag ); ?></p>
+				<?php if ( '' !== $tag ) : ?>
+					<p class="case-study-hero__tag"><?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				<?php endif; ?>
-
-				<?php if ( $has_excerpt ) : ?>
-					<p class="case-study-hero__excerpt"><?php echo $excerpt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+				<?php if ( '' !== $excerpt ) : ?>
+					<p class="case-study-hero__excerpt"><?php echo $excerpt; // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>

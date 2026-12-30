@@ -14,6 +14,7 @@ use RSFV\Plugin;
 use RSFV\Renderer;
 use RSFV\Shortcode;
 use RSFV\Compatibility\Plugins\Base_Compatibility;
+use RSFV\Embeds\Click_To_Load;
 use RSFV\Featuresets\Hover_Autoplay\Init as Hover_Autoplay;
 use RSFV\Featuresets\Hover_Autoplay\Utils as Hover_Utils;
 use function RSFV\Settings\get_post_types;
@@ -60,7 +61,7 @@ class Compatibility extends Base_Compatibility {
 	 */
 	public function register_settings( $settings ) {
 		// Settings.
-		$settings[] = include 'class-settings.php';
+		$settings[] = include __DIR__ . '/class-settings.php';
 
 		return $settings;
 	}
@@ -181,6 +182,10 @@ class Compatibility extends Base_Compatibility {
 	public function enqueue_scripts() {
 		// Dummy style for inline styles.
 		wp_register_style( 'rsfv-woocommerce', false, array(), time() );
+
+		if ( ! function_exists( 'is_woocommerce' ) ) {
+			return;
+		}
 
 		if ( is_woocommerce() || ( ! empty( $post->post_content ) && strstr( $post->post_content, '[product_page' ) ) ) {
 			wp_enqueue_style( 'rsfv-woocommerce' );
@@ -350,7 +355,7 @@ class Compatibility extends Base_Compatibility {
 			return '';
 		}
 
-		$product      = wc_get_product( $product_id );
+		$product      = function_exists( 'wc_get_product' ) ? wc_get_product( $product_id ) : null;
 		$product_type = $product ? $product->get_type() : '';
 
 		$video_url = '';
@@ -382,7 +387,7 @@ class Compatibility extends Base_Compatibility {
 	 * @return string
 	 */
 	public function get_external_product_url( $product_id ) {
-		$product      = wc_get_product( $product_id );
+		$product      = function_exists( 'wc_get_product' ) ? wc_get_product( $product_id ) : null;
 		$product_type = $product ? $product->get_type() : '';
 
 		$video_url = '';
@@ -440,7 +445,14 @@ class Compatibility extends Base_Compatibility {
 		if ( ! empty( $post_types ) && in_array( $post_type, $post_types, true ) ) {
 			$img_url           = RSFV_PLUGIN_URL . 'assets/images/video_frame.png';
 			$thumbnail         = apply_filters( 'rsfv_default_woo_gallery_video_thumb', $img_url );
-			$gallery_thumbnail = wc_get_image_size( 'gallery_thumbnail' );
+			$gallery_thumbnail = function_exists( 'wc_get_image_size' ) ? wc_get_image_size( 'gallery_thumbnail' ) : array();
+			$gallery_thumbnail = wp_parse_args(
+				is_array( $gallery_thumbnail ) ? $gallery_thumbnail : array(),
+				array(
+					'width'  => '',
+					'height' => '',
+				)
+			);
 
 			// Return early if thumbnail is only required.
 			if ( $thumbnail_only ) {
@@ -603,7 +615,7 @@ class Compatibility extends Base_Compatibility {
 
 		$frontend   = Plugin::get_instance()->frontend_provider;
 		$embed_data = $frontend->parse_embed_url( $input_url );
-		$video_type = is_array( $embed_data ) ? $embed_data['host'] : 'unknown';
+		$video_type = is_array( $embed_data ) && isset( $embed_data['host'] ) ? $embed_data['host'] : 'unknown';
 
 		// Enhanced embed URL with mobile support.
 		$embed_url = $frontend->generate_embed_url( $input_url );
@@ -640,6 +652,11 @@ class Compatibility extends Base_Compatibility {
 			'loading'         => 'lazy',
 		);
 
+		// An inline iframe sits on the text baseline, which pushed shop card titles 7px lower than image cards.
+		if ( ! empty( $video_data['is_archives'] ) ) {
+			$iframe_attrs['style'] = 'display:block';
+		}
+
 		// Older cached copies of the Frontend class may not have this method during an update.
 		$sandbox = method_exists( $frontend, 'get_iframe_sandbox' ) ? $frontend::get_iframe_sandbox( $video_type ) : '';
 
@@ -672,6 +689,18 @@ class Compatibility extends Base_Compatibility {
 		}
 
 		$iframe_html = '<iframe' . $iframe_attr_string . '></iframe>';
+
+		// Poster and play button until a click, and/or a consent placeholder (2.1.0).
+		$iframe_html = Click_To_Load::wrap(
+			$iframe_html,
+			$id,
+			$video_type,
+			array(
+				'autoplay' => ! empty( $video_controls['autoplay'] ),
+				'hover'    => Shortcode::hover_enabled(),
+				'gallery'  => empty( $video_data['is_archives'] ),
+			)
+		);
 
 		// Wrap iframe in responsive container.
 		if ( class_exists( 'RSFV\\Featuresets\\Hover_Autoplay\\Init' ) ) {
@@ -774,7 +803,7 @@ class Compatibility extends Base_Compatibility {
 	public function woo_get_video( $html, $post_thumbnail_id, $is_archives = false ) {
 		global $product;
 
-		if ( 'object' !== gettype( $product ) ) {
+		if ( ! is_object( $product ) || ! method_exists( $product, 'get_id' ) ) {
 			return $html;
 		}
 
@@ -874,6 +903,10 @@ class Compatibility extends Base_Compatibility {
 	 * @return array
 	 */
 	public function modify_body_classes( $classes ) {
+		if ( ! function_exists( 'is_shop' ) || ! function_exists( 'is_product' ) ) {
+			return $classes;
+		}
+
 		$options = Options::get_instance();
 
 		// Default is enabled.

@@ -1,315 +1,340 @@
-/*
- * Bloque "Project Collage" (front-end y editor). Mobile-first: 768px (tablet) y 992px (escritorio).
- * Medidas tomadas de los tres diseños (escritorio 939 px, tablet 390 px, móvil 278 px), escaladas con vw:
- *   - fondo rgb(242, 239, 238), texto #373737
- *   - tres imágenes con proporción fija: 1 = 13:10, 2 = 16:25 (vertical), 3 = 7:5
- *   - MÓVIL / TABLET: una columna. Imagen 1 pegada a la izquierda (90vw / 81vw), imagen 2 pegada a la
- *     derecha (77vw / 48vw), imagen 3 a todo el ancho. Captions a 3.85vw del borde (la 2 alineada a su foto).
- *   - ESCRITORIO: cuadrícula de 6 columnas (0 · 12.2 · 48.8 · 63.8 · 66.9 · 75.9 · 100 vw) en dos filas:
- *       fila 1 → imagen 1 (cols 1-2) + texto (cols 4-6)
- *       fila 2 → imagen 2 (col 6, sube 17.1vw) + imagen 3 (cols 2-4, baja 14.2vw)
- *
- * Las fuentes (Newsreader y Jost) NO se cargan aquí: el tema debe cargarlas.
- * Se pueden cambiar con las variables --project-collage-title-font / --project-collage-body-font.
- *
- *   div.project-collage
- *     div.project-collage__intro > h2.__title + p.__tags + p.__description
- *     figure.project-collage__item.project-collage__item--1 | --2 | --3
- *       div.project-collage__media > img.project-collage__image
- *       figcaption.project-collage__caption
- */
-
-/* ---------- Móvil (base) ---------- */
-
 .project-collage {
-    --project-collage-title-font: "Newsreader", Georgia, "Times New Roman", serif;
-    --project-collage-body-font: "Jost", "Helvetica Neue", Arial, sans-serif;
-    /* Sangrado del texto y de los captions respecto al borde de la pantalla */
-    --project-collage-gutter: 3.85vw;
-    /* Espacio entre una imagen (con su caption) y la siguiente */
-    --project-collage-gap: 22.7vw;
-
-    display: block;
-    /* Sin márgenes propios: el ancho completo lo da .alignfull de WordPress */
-    margin: 0;
-    padding: 25vw 0 15.5vw;
-    background-color: rgb(242 239 238);
-    color: #373737;
+	--project-collage-gutter: 15px;
+	--project-collage-gap: 22.3vw;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 23vw 0 24.7vw;
+	background-color: var(--color-background-off-white, #F2EFEE);
+	color: var(--color-dark-gray, #373737);
 }
 
-/* ----- Texto ----- */
-
 .project-collage .project-collage__intro {
-    margin: 0 0 22.7vw;
-    padding: 0 var(--project-collage-gutter);
+	box-sizing: border-box;
+	margin: 0 0 var(--project-collage-gap);
+	padding: 0 var(--project-collage-gutter);
 }
 
 .project-collage .project-collage__title {
-    margin: 0;
-    padding: 0;
-    font-family: var(--project-collage-title-font);
-    font-size: 32px;
-    font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: 0;
-    color: inherit;
+	margin: 0;
+	padding: 0;
+	font-family: var(--font-proxima-sera, "proxima-sera", serif);
+	font-style: normal;
+	font-weight: 300;
+	font-size: 32px;
+	line-height: 42px;
+	letter-spacing: 0.02em;
+	text-align: left;
+	color: inherit;
+	overflow-wrap: break-word;
 }
 
-.project-collage .project-collage__description a {
-    color: inherit;
-}
-
-/* Título como enlace: mismo aspecto, con subrayado fino al pasar el ratón o enfocar */
 .project-collage .project-collage__title-link {
-    color: inherit;
-    text-decoration: none;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.12em;
+	color: inherit;
+	text-decoration: none;
+	background-image: linear-gradient(currentColor, currentColor);
+	background-repeat: no-repeat;
+	background-position: 100% 100%;
+	background-size: 0% 1px;
+	transition: background-size 0.6s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.project-collage .project-collage__title-link:hover,
 .project-collage .project-collage__title-link:focus-visible {
-    text-decoration: underline;
+	outline: 1px solid currentColor;
+	outline-offset: 4px;
+}
+
+.project-collage :is(.project-collage__tags, .project-collage__description, .project-collage__caption) {
+	margin: 0;
+	padding: 0;
+	font-family: var(--font-quasimoda, "quasimoda", sans-serif);
+	font-style: normal;
+	font-weight: 400;
+	text-align: left;
+	color: inherit;
 }
 
 .project-collage .project-collage__tags {
-    margin: 18px 0 0;
-    padding: 0;
-    font-family: var(--project-collage-body-font);
-    font-size: 10px;
-    font-weight: 400;
-    line-height: 1.5;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: inherit;
-    opacity: 0.77;
+	font-size: 12px;
+	line-height: 16px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--color-medium-gray, #626262);
+}
+
+.project-collage * + .project-collage__tags {
+	margin-top: 22px;
 }
 
 .project-collage .project-collage__description {
-    max-width: 27em;
-    margin: 22px 0 0;
-    padding: 0;
-    font-family: var(--project-collage-body-font);
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.6;
-    letter-spacing: 0.05em;
-    text-wrap: pretty;
-    color: inherit;
+	max-width: 490px;
+	font-size: 13px;
+	line-height: 22px;
+	letter-spacing: 0.04em;
 }
 
-.project-collage .project-collage__description a {
-    color: inherit;
+.project-collage * + .project-collage__description {
+	margin-top: 24px;
 }
 
-/* ----- Imágenes ----- */
+.project-collage :is(.project-collage__description, .project-collage__caption) a {
+	color: inherit;
+}
 
-/* <figure> trae 40px de margen lateral por defecto: fuera */
 .project-collage .project-collage__item {
-    min-width: 0;
-    margin: var(--project-collage-gap) 0 0;
+	min-width: 0;
+	margin: 0;
+}
+
+.project-collage .project-collage__item + .project-collage__item {
+	margin-top: var(--project-collage-gap);
 }
 
 .project-collage .project-collage__item--1 {
-    width: 89.9%;
-    margin-top: 0;
+	width: 89.3%;
 }
 
 .project-collage .project-collage__item--2 {
-    width: 77%;
-    margin-left: auto;
-    /* pegada al borde derecho */
+	width: 77.2%;
+	margin-left: auto;
 }
 
 .project-collage .project-collage__item--3 {
-    width: 100%;
+	width: 100%;
 }
 
-/* La foto llena la caja y se recorta con object-fit: cover */
 .project-collage .project-collage__media {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 13 / 10;
-    overflow: hidden;
-    background: #d9d3cf;
-    /* color mientras carga la imagen */
+	position: relative;
+	width: 100%;
+	aspect-ratio: 13 / 10;
+	overflow: hidden;
+	background-color: var(--color-light-gray, #BEBEBE);
 }
 
 .project-collage .project-collage__item--2 .project-collage__media {
-    aspect-ratio: 16 / 25;
+	aspect-ratio: 347 / 540;
 }
 
 .project-collage .project-collage__item--3 .project-collage__media {
-    aspect-ratio: 7 / 5;
+	aspect-ratio: 430 / 312;
 }
 
-.project-collage .project-collage__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    margin: 0;
-    object-fit: cover;
+.project-collage .project-collage__media :is(.project-collage__image, .project-collage__video) {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+	object-fit: cover;
+	object-position: var(--project-collage-pos, 50% 50%);
 }
 
-/* Caption / crédito */
+.project-collage__video {
+	pointer-events: none;
+}
+
+.project-collage__video::-webkit-media-controls-start-playback-button {
+	display: none !important;
+	-webkit-appearance: none;
+}
+
 .project-collage .project-collage__caption {
-    margin: 6px 0 0;
-    padding: 0 0 0 var(--project-collage-gutter);
-    font-family: var(--project-collage-body-font);
-    font-size: 11px;
-    line-height: 1.4;
-    letter-spacing: 0.02em;
-    color: inherit;
+	margin-top: 6px;
+	padding-left: var(--project-collage-gutter);
+	font-size: 12px;
+	line-height: 16px;
+	letter-spacing: 0.04em;
 }
 
-/* La foto 2 va pegada al borde derecho: su caption se alinea con la foto, no con el borde */
 .project-collage .project-collage__item--2 .project-collage__caption {
-    padding-left: 0;
+	padding-left: 0;
 }
 
-.project-collage .project-collage__caption a {
-    color: inherit;
+@media (hover: hover) and (pointer: fine) {
+	.project-collage .project-collage__title-link:hover {
+		background-position: 0% 100%;
+		background-size: 100% 1px;
+	}
 }
-
-/* ---------- Tablet (768px en adelante) ---------- */
 
 @media (min-width: 768px) {
-    .project-collage {
-        --project-collage-gap: 13vw;
+	.project-collage {
+		--project-collage-gutter: 40px;
+		--project-collage-gap: 14.2vw;
+		padding: 17.2vw 0 19.5vw;
+	}
 
-        padding: 11vw 0 13.3vw;
-    }
+	.project-collage .project-collage__title {
+		font-size: 36px;
+		line-height: 48px;
+	}
 
-    .project-collage .project-collage__intro {
-        margin-bottom: 12.5vw;
-    }
+	.project-collage * + .project-collage__tags {
+		margin-top: 20px;
+	}
 
-    .project-collage .project-collage__title {
-        font-size: clamp(32px, 4.2vw, 44px);
-    }
+	.project-collage .project-collage__description {
+		font-size: 18px;
+		line-height: 30px;
+	}
 
-    .project-collage .project-collage__description {
-        font-size: clamp(13px, 1.8vw, 17px);
-    }
+	.project-collage .project-collage__item--1 {
+		width: 80.7%;
+	}
 
-    .project-collage .project-collage__item--1 {
-        width: 80.8%;
-    }
-
-    .project-collage .project-collage__item--2 {
-        width: 47.7%;
-    }
-
-    .project-collage .project-collage__caption {
-        margin-top: 8px;
-        font-size: 12px;
-    }
+	.project-collage .project-collage__item--2 {
+		width: 48.1%;
+	}
 }
 
-/* ---------- Escritorio (992px en adelante) ---------- */
+@media (min-width: 1200px) {
+	.project-collage {
+		display: grid;
+		grid-template-rows: auto 17.1vw auto;
+		grid-template-columns: 174fr 528fr 216fr 44fr 131fr 347fr;
+		align-items: start;
+		padding: 8.6vw 0 9.7vw;
+	}
 
-@media (min-width: 992px) {
-    .project-collage {
-        --project-collage-gutter: 2.8vw;
+	.project-collage .project-collage__intro {
+		grid-row: 1;
+		grid-column: 4 / 7;
+		margin: 0;
+		padding: 0 32px 40px 0;
+	}
 
-        display: grid;
-        grid-template-columns: 12.2fr 36.6fr 15fr 3.1fr 9fr 24.1fr;
-        align-items: start;
-        padding: 10vw 0 8.1vw;
-    }
+	.project-collage .project-collage__item,
+	.project-collage .project-collage__item + .project-collage__item {
+		width: auto;
+		margin: 0;
+	}
 
-    /* Texto: arriba a la derecha (desde el 63.8 % del ancho) */
-    .project-collage .project-collage__intro {
-        grid-column: 4 / 7;
-        grid-row: 1;
-        margin: 0;
-        padding: 0 2.4vw 0 0;
-    }
+	.project-collage .project-collage__item--1 {
+		grid-row: 1 / 3;
+		grid-column: 1 / 3;
+		padding-top: 11.3vw;
+	}
 
-    .project-collage .project-collage__title {
-        font-size: clamp(30px, 2.77vw, 56px);
-        line-height: 1.2;
-    }
+	.project-collage .project-collage__item--2 {
+		grid-row: 2 / 4;
+		grid-column: 6;
+	}
 
-    .project-collage .project-collage__tags {
-        margin-top: 1.9vw;
-        font-size: clamp(10px, 0.78vw, 15px);
-    }
+	.project-collage .project-collage__item--3 {
+		grid-row: 3;
+		grid-column: 2 / 5;
+		padding-top: 14.2vw;
+	}
 
-    .project-collage .project-collage__description {
-        max-width: 28em;
-        margin-top: 2.1vw;
-        font-size: clamp(13px, 1.2vw, 24px);
-        line-height: 1.75;
-    }
+	.project-collage .project-collage__item--3 .project-collage__media {
+		aspect-ratio: 788 / 562;
+	}
 
-    /* Imágenes: cada una ocupa su tramo de columnas y todas miden su ancho exacto */
-    .project-collage .project-collage__item {
-        width: auto;
-        margin: 0;
-    }
-
-    /* 1 · horizontal, pegada a la izquierda (0 → 48.8vw); arranca a la altura del párrafo */
-    .project-collage .project-collage__item--1 {
-        grid-column: 1 / 3;
-        grid-row: 1;
-        margin-top: 11vw;
-    }
-
-    /* 2 · vertical, pegada a la derecha (75.9vw → 100vw); sube para quedar junto a la 1 */
-    .project-collage .project-collage__item--2 {
-        grid-column: 6 / 7;
-        grid-row: 2;
-        margin-top: -17.1vw;
-    }
-
-    /* 3 · horizontal grande (12.2vw → 66.9vw) */
-    .project-collage .project-collage__item--3 {
-        grid-column: 2 / 5;
-        grid-row: 2;
-        margin-top: 14.2vw;
-    }
-
-    .project-collage .project-collage__caption {
-        margin-top: 0.6vw;
-        font-size: clamp(10px, 0.88vw, 15px);
-    }
-
-    /* Solo la foto 1 lleva el caption separado del borde; las otras se alinean con su foto */
-    .project-collage .project-collage__item--3 .project-collage__caption {
-        padding-left: 0;
-    }
+	.project-collage .project-collage__item--3 .project-collage__caption {
+		padding-left: 0;
+	}
 }
 
-/* ---------- Editor ---------- */
-
-.editor-styles-wrapper .project-collage [data-rich-text-placeholder] {
-    opacity: 0.5;
+@media (prefers-reduced-motion: reduce) {
+	.project-collage .project-collage__title-link {
+		transition: none;
+	}
 }
 
-.editor-styles-wrapper .project-collage .project-collage__placeholder {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* (WordPress admin) */
+
+.project-collage .project-collage__media.is-empty {
+	box-sizing: border-box;
+	border: 1px solid var(--color-light-gray, #BEBEBE);
+	background: none;
 }
 
-/* Botones "Replace image" / "Remove": solo se ven al pasar el ratón o al enfocarlos */
-.editor-styles-wrapper .project-collage .project-collage__actions {
-    position: absolute;
-    left: 8px;
-    bottom: 8px;
-    z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    opacity: 0;
-    transition: opacity 0.2s ease;
+.project-collage-editor__media {
+	position: absolute;
+	top: 32px;
+	right: 10px;
+	left: 10px;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
 }
 
-.editor-styles-wrapper .project-collage .project-collage__media:hover .project-collage__actions,
-.editor-styles-wrapper .project-collage .project-collage__actions:focus-within {
-    opacity: 1;
+.is-empty .project-collage-editor__media {
+	top: 50%;
+	transform: translateY(-50%);
+	flex-direction: column;
+	gap: 20px;
+}
+
+.project-collage-editor__icon {
+	display: block;
+	width: 88px;
+	height: 69px;
+	fill: none;
+	stroke: var(--color-light-gray, #BEBEBE);
+	stroke-width: 4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.project-collage-editor__button {
+	margin: 0;
+	padding: 7px 14px;
+	border: 1px solid var(--color-medium-gray, #626262);
+	border-radius: 100px;
+	background-color: var(--color-white, #ffffff);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+	font-weight: 400;
+	font-size: 13px;
+	line-height: 16px;
+	letter-spacing: 0;
+	color: var(--color-dark-gray, #373737);
+	cursor: pointer;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.project-collage-editor__button:hover {
+	background-color: var(--color-dark-gray, #373737);
+	color: var(--color-white, #ffffff);
+}
+
+.project-collage-editor__button:focus-visible {
+	outline: 2px solid var(--color-white, #ffffff);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px var(--color-dark-gray, #373737);
+}
+
+.project-collage-editor__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.project-collage-editor__spacer {
+	height: 12px;
+}
+
+.project-collage-editor__cover {
+	display: block;
+	width: 100%;
+	height: 100px;
+	margin-bottom: 8px;
+	border-radius: 2px;
+	object-fit: cover;
+}
+
+.project-collage-editor__preview {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.project-collage-editor__url .block-editor-url-input.is-full-width {
+	width: 100%;
+	min-width: 0;
 }

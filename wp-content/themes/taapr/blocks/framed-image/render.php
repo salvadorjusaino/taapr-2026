@@ -1,87 +1,79 @@
 <?php
 /**
- * Render del bloque "Framed Image" (se carga desde block.json -> "render").
+ * Front-end render for the "taapr/framed-image" block.
  *
- * Variables que WordPress pone disponibles aquí:
- *   $attributes (array)    atributos: imageId, imageUrl, imageAlt, caption
- *   $content    (string)   contenido interno (este bloque no tiene InnerBlocks)
- *   $block      (WP_Block) instancia del bloque
+ * An image or video with side margins and an optional caption.
+ * initBackgroundVideos() (theme main.js) plays the video while it is on screen.
+ *
+ * @var array    $attributes Block attributes.
+ * @var string   $content    Inner content (unused, dynamic block).
+ * @var WP_Block $block      Block instance.
  */
 
-// El caption admite solo el formato básico que permite el editor (negrita, cursiva, links, salto de línea).
-$allowed_caption_tags = array(
-	'a'      => array(
-		'href'   => true,
-		'target' => true,
-		'rel'    => true,
-	),
-	'strong' => array(),
-	'b'      => array(),
-	'em'     => array(),
-	'i'      => array(),
-	'br'     => array(),
-);
+defined( 'ABSPATH' ) || exit;
 
-$caption   = isset( $attributes['caption'] ) ? wp_kses( $attributes['caption'], $allowed_caption_tags ) : '';
-$image_id  = isset( $attributes['imageId'] ) ? absint( $attributes['imageId'] ) : 0;
-$image_url = isset( $attributes['imageUrl'] ) ? $attributes['imageUrl'] : '';
-$image_alt = isset( $attributes['imageAlt'] ) ? $attributes['imageAlt'] : '';
-$image_width  = $image_id ? wp_get_attachment_metadata( $image_id )['width'] : 0;
-$image_height = $image_id ? wp_get_attachment_metadata( $image_id )['height'] : 0;
-
-// Imagen: con el ID se usa la imagen de la biblioteca (trae srcset y sizes); si no, la URL guardada.
-$image_html = '';
-if ( $image_id ) {
-	$image_html = wp_get_attachment_image(
-		$image_id,
-		'full',
-		false,
-		array(
-			'class'   => 'framed-image__image',
-			'alt'     => $image_alt,
-			'sizes'   => '(max-width: 767px) 92vw, 83vw', // márgenes laterales: ~4 % en móvil, ~8.9 % en tablet y escritorio
-			'loading' => 'lazy',
-		)
-	);
-
-	$image_html = sprintf(
-		'<img class="framed-image__image" width="%s" height="%s" src="%s" alt="%s" loading="lazy" />',
-		esc_attr( $image_width ),
-		esc_attr( $image_height ),
-		esc_url( $image_url ),
-		esc_attr( $image_alt )
-	);
+$caption = trim( wp_kses(
+	(string) ( $attributes['caption'] ?? '' ),
+	array(
+		'br'     => array(),
+		'strong' => array(),
+		'b'      => array(),
+		'em'     => array(),
+		'i'      => array(),
+		'a'      => array(
+			'href'   => true,
+			'target' => true,
+			'rel'    => true,
+		),
+	)
+) );
+if ( '' === trim( wp_strip_all_tags( $caption ) ) ) {
+	$caption = '';
 }
-if ( ! $image_html && $image_url ) {
-	$image_html = sprintf(
-		'<img class="framed-image__image" src="%s" alt="%s" loading="lazy" />',
+
+$video_id = (int) ( $attributes['videoId'] ?? 0 );
+$video    = $video_id ? (string) wp_get_attachment_url( $video_id ) : '';
+if ( '' === $video ) {
+	$video = (string) ( $attributes['videoUrl'] ?? '' );
+}
+
+// With a video, the image is its cover: seen while the video loads, or if it can't play.
+$image_id  = (int) ( $attributes['imageId'] ?? 0 );
+$image_url = (string) ( $attributes['imageUrl'] ?? '' );
+$alt       = '' === $video ? (string) ( $attributes['imageAlt'] ?? '' ) : '';
+$image     = $image_id ? taapr_get_attachment_image_full_clean( $image_id, 'framed-image__image', $alt ) : '';
+if ( ! $image && '' !== $image_url ) {
+	$image = sprintf(
+		'<img class="framed-image__image" src="%1$s" alt="%2$s" loading="lazy" decoding="async" />',
 		esc_url( $image_url ),
-		esc_attr( $image_alt )
+		esc_attr( $alt )
 	);
 }
 
-$has_caption = ( '' !== trim( wp_strip_all_tags( $caption ) ) );
-
-// Sin imagen ni caption no se pinta el bloque.
-if ( ! $image_html && ! $has_caption ) {
+if ( ! $image && '' === $video && '' === $caption ) {
 	return;
 }
 
-// Añade las clases y estilos del bloque: wp-block-media-framed-image, alignfull, colores, id (anchor)...
-$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'framed-image' ) );
+$position = sprintf(
+	'--framed-image-pos:%1$s%% %2$s%%;',
+	round( min( 1, max( 0, (float) ( $attributes['focalPoint']['x'] ?? 0.5 ) ) ) * 100, 2 ),
+	round( min( 1, max( 0, (float) ( $attributes['focalPoint']['y'] ?? 0.5 ) ) ) * 100, 2 )
+);
 ?>
-
 <div class="wp-block-framed-image">
-	<div class="framed-image" <?php // echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<div class="framed-image">
 		<figure class="framed-image__figure">
-			<?php if ( $image_html ) : ?>
-				<div class="framed-image__media">
-					<?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php if ( $image || '' !== $video ) : ?>
+				<div class="framed-image__media" style="<?php echo esc_attr( $position ); ?>">
+					<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<?php if ( '' !== $video ) : ?>
+						<?php // Background video. #t shows its first frame on iPhone when there is no cover. ?>
+						<video class="framed-image__video" data-background-video src="<?php echo esc_url( $video . '#t=0.001' ); ?>" muted loop playsinline disablepictureinpicture disableremoteplayback preload="<?php echo $image ? 'none' : 'metadata'; ?>" tabindex="-1" aria-hidden="true"></video>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
-
-			<?php if ( $has_caption ) : ?>
-				<figcaption class="framed-image__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></figcaption>
+			<?php if ( '' !== $caption ) : ?>
+				<figcaption class="framed-image__caption"><?php echo $caption; // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption>
 			<?php endif; ?>
 		</figure>
 	</div>

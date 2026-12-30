@@ -2,8 +2,8 @@
 Contributors: elzahlan
 Tags: category image, taxonomy image, tag image, categories images, category thumb
 Requires at least: 4.0
-Tested up to: 6.9.4
-Stable tag: 3.3.4
+Tested up to: 7.2
+Stable tag: 3.3.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -32,7 +32,7 @@ Categories Images settings menu is now under Settings > Categories Images to avo
 From the settings menu, you can exclude any taxonomies from the plugin to avoid conflicts with other plugins like WooCommerce!
 
 == Documentation ==
-Documentation is now available inside the plugin settings menu. for more information please visit the [Categories Images](https://zahlan.net/blog/2012/06/categories-images/).
+Documentation is now available inside the plugin settings menu. for more information please visit the [Categories Images](https://zahlan.net/categories-images/).
 
 == Installation ==
 
@@ -55,9 +55,15 @@ You're done! The plugin is ready to use, for more information please check the p
 == Frequently Asked Questions ==
 
 Please check the documentation page:
-https://zahlan.net/blog/2012/06/categories-images/
+https://zahlan.net/categories-images/
 
 == Changelog ==
+
+= 3.3.6 =
+* Documentation: The plugin documentation moved to https://zahlan.net/categories-images/
+
+= 3.3.5 =
+* Bug Fix: Added the missing `z_taxonomy_image_url` field to tags in the WordPress REST API.
 
 = 3.3.4 =
 * Security: Fixed stored XSS in the `[z_taxonomy_image]` shortcode by escaping fallback and stored image URLs when `format="url"`.

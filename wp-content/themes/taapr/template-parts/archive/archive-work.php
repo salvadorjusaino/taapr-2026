@@ -95,7 +95,16 @@ if ( is_wp_error( $terms ) ) {
 					<a class="archive-work__card" href="<?php the_permalink(); ?>">
 						<div class="archive-work__media">
 							<?php
+
+							$source = get_post_meta( get_the_ID(), 'rsfv_source', true );
+							$video_id = get_post_meta( get_the_ID(), 'rsfv_featured_video', true ); 
+
+							if( $source && $video_id ):
+								echo do_shortcode( '[rsfv_by_postid post_id="' . get_the_ID() . '"]' );
+							else:
+							
 							if ( has_post_thumbnail() ) {
+
 								// El tamaño real lo escala CSS (object-fit: cover); "sizes" refleja 2, 3 o 5 columnas.
 								/*the_post_thumbnail(
 									'large',
@@ -107,10 +116,12 @@ if ( is_wp_error( $terms ) ) {
 										'decoding' => 'async',
 									)
 								);*/
-                                $post_id = get_the_ID();
 
-                                echo preg_replace( '/(srcset|sizes|style)="[^"]*"/', '', get_the_post_thumbnail( $post_id, 'full',  array( 'class'    => 'archive-work__image', 'alt' => get_the_title(), 'loading'  => 'lazy', 'decoding' => 'async') ) );
+                                $post_id = get_the_ID();
+								taapr_the_featured_image_full( $post_id, 'archive-work__image' );
 							}
+
+							endif;
 							?>
 						</div>
 						<span class="archive-work__caption"><?php the_title(); ?></span>

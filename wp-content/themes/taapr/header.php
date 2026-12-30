@@ -32,7 +32,7 @@ if ( is_front_page() || $post->post_name === 'contact' ) {
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
-<?php get_template_part( 'template-parts/header/site-loader' ); ?>
+<?php // get_template_part( 'template-parts/header/site-loader' ); ?>
 
 <?php /* ?>
 <!--<div id="page" class="site">-->

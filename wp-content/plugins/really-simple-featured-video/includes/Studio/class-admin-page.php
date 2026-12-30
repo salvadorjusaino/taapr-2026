@@ -143,7 +143,7 @@ class Admin_Page {
 				ob_start();
 				$rsfv_promo_studio = true;
 				require RSFV_PLUGIN_DIR . 'includes/Settings/Views/html-admin-sidebar-promo.php';
-				$rsfv_sidebar = trim( ob_get_clean() );
+				$rsfv_sidebar = trim( (string) ob_get_clean() );
 				?>
 				<?php if ( '' !== $rsfv_sidebar ) : ?>
 					<div class="sidebar rsfv-studio-sidebar">
